@@ -19,6 +19,25 @@ main{max-width:560px;margin:auto;padding:16px 0 24px}.brand{display:flex;align-i
 .status{font-size:13px;color:#aab8cc;line-height:1.5;margin:10px 2px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}.ptt{min-height:58px;touch-action:none;background:#16865b}.cameraBtn{min-height:58px}.qrbox{display:flex;justify-content:center;background:#fff;border-radius:14px;padding:12px;margin:12px auto;min-height:164px;width:max-content;max-width:100%}.qrbox canvas,.qrbox img{max-width:100%;height:auto!important}
 .note{font-size:12px;color:#8796ab;line-height:1.5}.foot{text-align:center;color:#66758a;font-size:11px;margin-top:18px}
 #qrReader{width:100%;overflow:hidden;border-radius:14px;margin-top:12px;background:#05080e}#qrReader video{object-fit:cover}
+
+/* Tela de chamada no iPhone */
+body.call-mode{padding:0;background:#000;overflow:hidden}
+body.call-mode main{max-width:none;margin:0;padding:0;height:100svh}
+body.call-mode .brand,body.call-mode main>.note,body.call-mode .foot{display:none}
+body.call-mode #parentPanel{display:block!important;position:fixed;inset:0;z-index:10;margin:0;padding:0;border:0;border-radius:0;background:#000;height:100svh}
+body.call-mode #parentVideoWrap{position:absolute;inset:0;margin:0!important;width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0}
+body.call-mode #parentVideo{width:100%;height:100%;object-fit:cover}
+body.call-mode #videoPlaceholder{display:none}
+body.call-mode .controls{position:absolute;z-index:4;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 18px);grid-template-columns:1fr 1fr;gap:10px}
+body.call-mode .controls .btn{margin:0;min-height:52px;box-shadow:0 8px 28px #0008;backdrop-filter:blur(16px);background:#172235dd;border:1px solid #ffffff30}
+body.call-mode .controls .ptt{grid-column:1/-1;background:#16865bdd}
+body.call-mode #myPreview{top:calc(env(safe-area-inset-top) + 16px);right:16px;width:25%!important;max-width:116px;border-radius:16px}
+body.call-mode #parentStatus{position:absolute;z-index:4;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 150px);margin:0;padding:8px 12px;border-radius:12px;background:#080b12a8;color:#fff;text-align:center;backdrop-filter:blur(12px)}
+body.call-mode #connectArea{display:none}
+#pipButton{background:#26364c}
+#audioHint{position:absolute;z-index:5;top:calc(env(safe-area-inset-top) + 18px);left:14px;max-width:68%;border:1px solid #ffffff35;background:#101827dd;color:#fff;border-radius:14px;padding:10px 13px;font-size:12px}
+@media(min-width:700px){body.call-mode #parentVideo{object-fit:contain}body.call-mode #myPreview{width:160px!important}}
+
 </style></head>
 <body><main>
 <div class="brand"><div><b>◉ MONITOR CHLOE</b><br><small>Monitor ao vivo · v0.3</small></div><div id="badge" class="pill">Não conectado</div></div>
@@ -56,8 +75,10 @@ main{max-width:560px;margin:auto;padding:16px 0 24px}.brand{display:flex;align-i
 <video id="myPreview" class="selfView hidden" autoplay muted playsinline></video>
 </div>
 <div class="controls">
-<button id="myCamera" class="btn secondary cameraBtn" disabled>📷 Ligar minha câmera</button>
+<button id="myCamera" class="btn secondary cameraBtn" disabled>📷 Minha câmera</button>
+<button id="pipButton" class="btn secondary cameraBtn" disabled>▣ Vídeo flutuante</button>
 <button id="talk" class="btn ptt" disabled>🎙 Segure para falar</button>
+<button id="audioHint" class="hidden" type="button">Toque para ativar o áudio da Chloe</button>
 </div>
 <p class="status" id="parentStatus">Escaneie o QR Code para conectar.</p>
 </section>
@@ -88,7 +109,7 @@ function handleIncomingCall(call){
   call.answer();
   call.on('stream',stream=>{$('parentCamOnBaby').srcObject=stream;$('parentCamOnBaby').classList.remove('hidden');$('parentCamOnBaby').play().catch(()=>{});status('babyStatus','O responsável está vendo você pela câmera dele.')});
   call.on('close',()=>{$('parentCamOnBaby').srcObject=null;$('parentCamOnBaby').classList.add('hidden');status('babyStatus','Câmera do quarto ligada.')});
- }else if(type==='baby-video'){call.answer();call.on('stream',stream=>{remoteStream=stream;$('parentVideo').srcObject=stream;$('parentVideo').classList.remove('hidden');$('videoPlaceholder').classList.add('hidden');$('myCamera').disabled=false;$('talk').disabled=false;$('parentVideo').play().catch(()=>{});status('parentStatus','Câmera do quarto conectada.');badge('Ao vivo',true)});call.on('close',()=>{remoteStream=null;$('parentVideo').srcObject=null;$('parentVideo').classList.add('hidden');$('videoPlaceholder').classList.remove('hidden');status('parentStatus','Vídeo do quarto desconectado.')});}else call.answer();
+ }else if(type==='baby-video'){call.answer();call.on('stream',stream=>{remoteStream=stream;$('parentVideo').srcObject=stream;$('parentVideo').muted=false;$('parentVideo').volume=1;$('parentVideo').classList.remove('hidden');$('videoPlaceholder').classList.add('hidden');$('myCamera').disabled=false;$('talk').disabled=false;$('pipButton').disabled=false;document.body.classList.add('call-mode');$('parentVideo').play().then(()=>$('audioHint').classList.add('hidden')).catch(()=>{$('audioHint').classList.remove('hidden')});status('parentStatus','Ao vivo · áudio do quarto ligado.');badge('Ao vivo',true)});call.on('close',()=>{remoteStream=null;$('parentVideo').srcObject=null;$('parentVideo').classList.add('hidden');$('pipButton').disabled=true;document.body.classList.remove('call-mode');$('videoPlaceholder').classList.remove('hidden');status('parentStatus','Vídeo do quarto desconectado.')});}else call.answer();
 }
 $('startBaby').onclick=async()=>{
  try{
@@ -169,6 +190,17 @@ $('switchCamera').onclick=async()=>{
 async function toggleMyCamera(){if(myCameraOn){if(parentCameraCall){try{parentCameraCall.close()}catch(e){}parentCameraCall=null}if(parentCameraStream){parentCameraStream.getTracks().forEach(t=>t.stop());parentCameraStream=null}$('myPreview').srcObject=null;$('myPreview').classList.add('hidden');myCameraOn=false;$('myCamera').textContent='📷 Ligar minha câmera';status('parentStatus','Sua câmera está desligada. Você continua vendo o quarto.');return;}try{if(!babyId||!peer)throw Error('Conecte ao quarto primeiro.');parentCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'user'},width:{ideal:640},height:{ideal:480}},audio:false});$('myPreview').srcObject=parentCameraStream;$('myPreview').classList.remove('hidden');parentCameraCall=peer.call(babyId,parentCameraStream,{metadata:{type:'parent-camera'}});myCameraOn=true;$('myCamera').textContent='⏹ Desligar minha câmera';parentCameraCall.on('close',()=>{if(myCameraOn){myCameraOn=false;$('myCamera').textContent='📷 Ligar minha câmera'}});parentCameraCall.on('error',e=>status('parentStatus','Erro na sua câmera: '+e.message));status('parentStatus','Sua câmera está ligada. A Chloe poderá ver você.');}catch(e){status('parentStatus','Não foi possível ligar sua câmera: '+(e.message||e));if(parentCameraStream){parentCameraStream.getTracks().forEach(t=>t.stop());parentCameraStream=null}}}
 async function startTalk(){try{if(!peer||!babyId)throw Error('Conecte ao quarto primeiro.');if(micStream)return;micStream=await navigator.mediaDevices.getUserMedia({audio:true});if(!talkPressed){micStream.getTracks().forEach(t=>t.stop());micStream=null;return}const talkCall=peer.call(babyId,micStream,{metadata:{type:'talk'}});talkCall.on('error',e=>status('parentStatus','Erro ao falar: '+e.message));status('parentStatus','Microfone ligado. Fale agora.');}catch(e){status('parentStatus','Não foi possível abrir o microfone: '+(e.message||e))}}
 function stopTalk(){talkPressed=false;if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}status('parentStatus','Microfone desligado.')}
+$('myCamera').onclick=toggleMyCamera;
+$('audioHint').onclick=()=>{$('parentVideo').muted=false;$('parentVideo').play().then(()=>$('audioHint').classList.add('hidden')).catch(()=>status('parentStatus','Toque novamente no vídeo para liberar o áudio.'))};
+$('pipButton').onclick=async()=>{
+ const v=$('parentVideo');
+ try{
+  if(document.pictureInPictureElement){await document.exitPictureInPicture();return}
+  if(v.webkitSetPresentationMode&&v.webkitSupportsPresentationMode&&v.webkitSupportsPresentationMode('picture-in-picture')){v.webkitSetPresentationMode('picture-in-picture');return}
+  if(v.requestPictureInPicture){await v.requestPictureInPicture();return}
+  status('parentStatus','Este iPhone/navegador não disponibilizou o modo de vídeo flutuante. Tente abrir pelo Safari.');
+ }catch(e){status('parentStatus','Não foi possível iniciar o vídeo flutuante: '+(e.message||e))}
+};
 $('myCamera').onclick=toggleMyCamera;$('talk').addEventListener('pointerdown',e=>{e.preventDefault();talkPressed=true;startTalk()});['pointerup','pointerleave','pointercancel'].forEach(ev=>$('talk').addEventListener(ev,stopTalk));
 function sendBabyVideo(){
  if(!parentId||!media||!peer)return;
