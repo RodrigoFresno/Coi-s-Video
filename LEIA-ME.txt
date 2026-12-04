@@ -1,0 +1,16 @@
+MONITOR CHLOE v0.1 — PROTÓTIPO DE TESTE
+
+Arquivos: index.html, manifest.webmanifest e sw.js.
+
+Para testar em dois celulares, publique estes arquivos em uma hospedagem HTTPS estática (ex.: GitHub Pages). Abra o mesmo endereço nos dois aparelhos.
+
+1) No Samsung: escolha “Celular da Chloe”, toque “Ligar câmera e gerar código”, permita câmera/microfone e mantenha a página aberta.
+2) No iPhone: escolha “Seu iPhone”, digite o código e toque “Conectar ao quarto”.
+3) Teste vídeo primeiro. O áudio do quarto e o botão de falar são experimentais.
+
+LIMITAÇÕES IMPORTANTES DESTA VERSÃO:
+- A sinalização usa o serviço público PeerJS e o transporte WebRTC direto; não há servidor TURN próprio. Algumas redes móveis/NATs podem impedir a conexão.
+- A negociação de áudio bidirecional ainda precisa de ajustes e testes reais em Safari/iOS e Chrome/Android. Não considere o push-to-talk pronto para uso confiável.
+- iOS pode pausar páginas quando bloqueadas e pode reduzir/interromper o áudio do Spotify ao abrir microfone/áudio remoto. Não há garantia de tocar Spotify simultaneamente.
+- Wake Lock funciona apenas enquanto o navegador permite; manter a página aberta e o aparelho na energia é recomendado.
+- Este protótipo não é adequado como único meio de supervisão de uma criança.
