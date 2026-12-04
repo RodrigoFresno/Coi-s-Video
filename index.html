@@ -38,6 +38,18 @@ body.call-mode #connectArea{display:none}
 #audioHint{position:absolute;z-index:5;top:calc(env(safe-area-inset-top) + 18px);left:14px;max-width:68%;border:1px solid #ffffff35;background:#101827dd;color:#fff;border-radius:14px;padding:10px 13px;font-size:12px}
 @media(min-width:700px){body.call-mode #parentVideo{object-fit:contain}body.call-mode #myPreview{width:160px!important}}
 
+
+/* Tela infantil: responsável em destaque e câmera do quarto pequena */
+body.baby-call-mode{padding:0!important;margin:0;background:#000!important;overflow:hidden}
+body.baby-call-mode main{max-width:none;margin:0;padding:0;height:100svh}
+body.baby-call-mode .brand,body.baby-call-mode main>.note,body.baby-call-mode .foot{display:none!important}
+body.baby-call-mode #babyPanel{display:block!important;position:fixed;inset:0;z-index:20;margin:0;padding:0;border:0;border-radius:0;background:#000;height:100svh}
+body.baby-call-mode #babyPanel h2,body.baby-call-mode #babyStatus,body.baby-call-mode #startBaby,body.baby-call-mode #babyCodeBox,body.baby-call-mode #switchCamera{display:none!important}
+body.baby-call-mode #babyPanel .videoWrap{position:absolute;inset:0;margin:0!important;width:100%;height:100%;max-height:none!important;aspect-ratio:auto!important;border-radius:0}
+body.baby-call-mode #parentCamOnBaby{display:block!important;position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none!important;aspect-ratio:auto!important;object-fit:cover;border:0;border-radius:0;z-index:1;background:#000}
+body.baby-call-mode #babyPreview{display:block!important;position:absolute!important;top:calc(env(safe-area-inset-top) + 14px);right:14px;width:25%!important;height:auto!important;aspect-ratio:3/4;max-width:112px;object-fit:cover;border:2px solid #ffffffdd;border-radius:16px;z-index:3;box-shadow:0 5px 24px #0009}
+body.baby-call-mode #rolePanel{display:none!important}
+@media(min-width:700px){body.baby-call-mode #parentCamOnBaby{object-fit:contain}}
 </style></head>
 <body><main>
 <div class="brand"><div><b>◉ MONITOR CHLOE</b><br><small>Monitor ao vivo · v0.3</small></div><div id="badge" class="pill">Não conectado</div></div>
@@ -107,9 +119,9 @@ function handleIncomingCall(call){
   call.on('close',()=>{if(babyAudio)babyAudio.srcObject=null;status('babyStatus','Câmera ligada. Aguardando.')});
  }else if(type==='parent-camera'){
   call.answer();
-  call.on('stream',stream=>{$('parentCamOnBaby').srcObject=stream;$('parentCamOnBaby').classList.remove('hidden');$('parentCamOnBaby').play().catch(()=>{});status('babyStatus','O responsável está vendo você pela câmera dele.')});
-  call.on('close',()=>{$('parentCamOnBaby').srcObject=null;$('parentCamOnBaby').classList.add('hidden');status('babyStatus','Câmera do quarto ligada.')});
- }else if(type==='baby-video'){call.answer();call.on('stream',stream=>{remoteStream=stream;$('parentVideo').srcObject=stream;$('parentVideo').muted=false;$('parentVideo').volume=1;$('parentVideo').classList.remove('hidden');$('videoPlaceholder').classList.add('hidden');$('myCamera').disabled=false;$('talk').disabled=false;$('pipButton').disabled=false;document.body.classList.add('call-mode');$('parentVideo').play().then(()=>$('audioHint').classList.add('hidden')).catch(()=>{$('audioHint').classList.remove('hidden')});status('parentStatus','Ao vivo · áudio do quarto ligado.');badge('Ao vivo',true)});call.on('close',()=>{remoteStream=null;$('parentVideo').srcObject=null;$('parentVideo').classList.add('hidden');$('pipButton').disabled=true;document.body.classList.remove('call-mode');$('videoPlaceholder').classList.remove('hidden');status('parentStatus','Vídeo do quarto desconectado.')});}else call.answer();
+  call.on('stream',stream=>{$('parentCamOnBaby').srcObject=stream;$('parentCamOnBaby').classList.remove('hidden');$('babyPreview').classList.remove('hidden');$('parentCamOnBaby').play().catch(()=>{});document.body.classList.add('baby-call-mode');status('babyStatus','Chamada com o responsável.')});
+  call.on('close',()=>{$('parentCamOnBaby').srcObject=null;$('parentCamOnBaby').classList.add('hidden');document.body.classList.remove('baby-call-mode');status('babyStatus','Câmera do quarto ligada.')});
+ }else if(type==='baby-video'){call.answer();call.on('stream',stream=>{remoteStream=stream;$('parentVideo').srcObject=stream;$('parentVideo').muted=false;$('parentVideo').volume=1;$('parentVideo').classList.remove('hidden');$('videoPlaceholder').classList.add('hidden');$('myCamera').disabled=false;$('talk').disabled=false;$('pipButton').disabled=false;document.body.classList.add('call-mode');$('parentVideo').play().then(()=>$('audioHint').classList.add('hidden')).catch(()=>{$('audioHint').classList.remove('hidden')});updatePipAvailability();status('parentStatus','Ao vivo · áudio do quarto ligado.');badge('Ao vivo',true)});call.on('close',()=>{remoteStream=null;$('parentVideo').srcObject=null;$('parentVideo').classList.add('hidden');$('pipButton').disabled=true;document.body.classList.remove('call-mode');$('videoPlaceholder').classList.remove('hidden');status('parentStatus','Vídeo do quarto desconectado.')});}else call.answer();
 }
 $('startBaby').onclick=async()=>{
  try{
@@ -192,15 +204,39 @@ async function startTalk(){try{if(!peer||!babyId)throw Error('Conecte ao quarto 
 function stopTalk(){talkPressed=false;if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}status('parentStatus','Microfone desligado.')}
 $('myCamera').onclick=toggleMyCamera;
 $('audioHint').onclick=()=>{$('parentVideo').muted=false;$('parentVideo').play().then(()=>$('audioHint').classList.add('hidden')).catch(()=>status('parentStatus','Toque novamente no vídeo para liberar o áudio.'))};
+function isStandaloneApp(){return !!(navigator.standalone||window.matchMedia('(display-mode: standalone)').matches)}
+function updatePipAvailability(){
+ const v=$('parentVideo'),b=$('pipButton');
+ const webkitOK=!!(v.webkitSupportsPresentationMode&&v.webkitSupportsPresentationMode('picture-in-picture'));
+ const standardOK=!!(document.pictureInPictureEnabled&&v.requestPictureInPicture);
+ b.disabled=!webkitOK&&!standardOK;
+ b.title=b.disabled?'Picture in Picture indisponível neste modo do iPhone':'Abrir vídeo flutuante';
+ b.textContent=b.disabled?'▣ PiP indisponível':'▣ Vídeo flutuante';
+}
 $('pipButton').onclick=async()=>{
  const v=$('parentVideo');
  try{
+  if(v.webkitSetPresentationMode&&v.webkitSupportsPresentationMode){
+   if(v.webkitSupportsPresentationMode('picture-in-picture')){
+    v.webkitSetPresentationMode(v.webkitPresentationMode==='picture-in-picture'?'inline':'picture-in-picture');return;
+   }
+   if(isStandaloneApp()){
+    status('parentStatus','O iOS bloqueia o Picture in Picture nesta versão instalada. Abra este mesmo endereço no Safari para tentar usar o vídeo flutuante.');
+    return;
+   }
+  }
   if(document.pictureInPictureElement){await document.exitPictureInPicture();return}
-  if(v.webkitSetPresentationMode&&v.webkitSupportsPresentationMode&&v.webkitSupportsPresentationMode('picture-in-picture')){v.webkitSetPresentationMode('picture-in-picture');return}
-  if(v.requestPictureInPicture){await v.requestPictureInPicture();return}
-  status('parentStatus','Este iPhone/navegador não disponibilizou o modo de vídeo flutuante. Tente abrir pelo Safari.');
- }catch(e){status('parentStatus','Não foi possível iniciar o vídeo flutuante: '+(e.message||e))}
+  if(document.pictureInPictureEnabled&&v.requestPictureInPicture){await v.requestPictureInPicture();return}
+  status('parentStatus','Este navegador não oferece Picture in Picture para esta transmissão ao vivo. Abra pelo Safari e tente novamente.');
+ }catch(e){
+  const msg=e&&e.name==='NotSupportedError'
+   ?'O iOS não aceita Picture in Picture nesta janela do PWA. Abra o Monitor Chloe no Safari para tentar o modo flutuante.'
+   :'Não foi possível iniciar o vídeo flutuante: '+(e.message||e);
+  status('parentStatus',msg);
+ }
 };
+$('parentVideo').addEventListener('loadedmetadata',updatePipAvailability);
+$('parentVideo').addEventListener('playing',updatePipAvailability);
 $('myCamera').onclick=toggleMyCamera;$('talk').addEventListener('pointerdown',e=>{e.preventDefault();talkPressed=true;startTalk()});['pointerup','pointerleave','pointercancel'].forEach(ev=>$('talk').addEventListener(ev,stopTalk));
 function sendBabyVideo(){
  if(!parentId||!media||!peer)return;
