@@ -126,7 +126,7 @@ function handleIncomingCall(call){
   call.answer();
   call.on('stream',stream=>{$('parentCamOnBaby').srcObject=stream;$('parentCamOnBaby').classList.remove('hidden');$('babyPreview').classList.remove('hidden');$('parentCamOnBaby').play().catch(()=>{});document.body.classList.add('baby-call-mode');status('babyStatus','Chamada com o responsável.')});
   call.on('close',()=>{$('parentCamOnBaby').srcObject=null;$('parentCamOnBaby').classList.add('hidden');document.body.classList.remove('baby-call-mode');status('babyStatus','Câmera do quarto ligada.')});
- }else if(type==='baby-video'){call.answer();call.on('stream',stream=>{remoteStream=stream;$('parentVideo').srcObject=stream;$('parentVideo').muted=false;$('parentVideo').volume=1;$('parentVideo').classList.remove('hidden');$('videoPlaceholder').classList.add('hidden');$('myCamera').disabled=false;$('talk').disabled=false;$('reconnectButton').classList.add('hidden');document.body.classList.add('call-mode');videoCall=call;$('parentVideo').play().then(()=>$('audioHint').classList.add('hidden')).catch(()=>{$('audioHint').classList.remove('hidden')});status('parentStatus','Ao vivo · áudio do quarto ligado.');badge('Ao vivo',true)});call.on('close',()=>{remoteStream=null;$('parentVideo').srcObject=null;$('parentVideo').classList.add('hidden');document.body.classList.remove('call-mode');$('videoPlaceholder').classList.remove('hidden');if(!reconnectingParent){$('reconnectButton').classList.remove('hidden');status('parentStatus','Vídeo interrompido. Tentando reconectar…');if(role==='parent'&&document.visibilityState==='visible')setTimeout(()=>reconnectParent(true),1200);}});}else call.answer();
+ }else if(type==='baby-video'){call.answer();call.on('stream',stream=>{remoteStream=stream;stream.getTracks().forEach(track=>track.addEventListener('ended',()=>{if(role==='parent'&&!reconnectingParent&&document.visibilityState==='visible')setTimeout(()=>reconnectParent(true),500)}));if(call.peerConnection){call.peerConnection.addEventListener('connectionstatechange',()=>{const st=call.peerConnection.connectionState;if((st==='failed'||st==='disconnected')&&role==='parent'&&!reconnectingParent&&document.visibilityState==='visible')setTimeout(()=>reconnectParent(true),1500)});} $('parentVideo').srcObject=stream;$('parentVideo').muted=false;$('parentVideo').volume=1;$('parentVideo').classList.remove('hidden');$('videoPlaceholder').classList.add('hidden');$('myCamera').disabled=false;$('talk').disabled=false;$('reconnectButton').classList.add('hidden');document.body.classList.add('call-mode');videoCall=call;$('parentVideo').play().then(()=>$('audioHint').classList.add('hidden')).catch(()=>{$('audioHint').classList.remove('hidden')});status('parentStatus','Ao vivo · áudio do quarto ligado.');badge('Ao vivo',true)});call.on('close',()=>{remoteStream=null;$('parentVideo').srcObject=null;$('parentVideo').classList.add('hidden');document.body.classList.remove('call-mode');$('videoPlaceholder').classList.remove('hidden');if(!reconnectingParent){$('reconnectButton').classList.remove('hidden');status('parentStatus','Vídeo interrompido. Tentando reconectar…');if(role==='parent'&&document.visibilityState==='visible')setTimeout(()=>reconnectParent(true),1200);}});}else call.answer();
 }
 $('startBaby').onclick=async()=>{
  try{
@@ -167,6 +167,26 @@ async function connectToBaby(code){
  }catch(e){status('parentStatus','Não conectou: '+(e.message||e));$('scanQr').disabled=false;$('reconnectButton').classList.remove('hidden')}
  finally{connecting=false}
 }
+async function reconnectParent(force=false){
+ if(role!=='parent'||!babyId||reconnectingParent||document.visibilityState!=='visible')return;
+ if(!force&&babyConn&&babyConn.open&&remoteStream&&remoteStream.active)return;
+ reconnectingParent=true;$('reconnectButton').disabled=true;$('reconnectButton').textContent='Reconectando…';
+ status('parentStatus','Restabelecendo vídeo com o quarto…');
+ try{
+  if(peer){try{peer.destroy()}catch(e){}peer=null;}
+  babyConn=null;videoCall=null;remoteStream=null;
+  $('parentVideo').srcObject=null;$('parentVideo').classList.add('hidden');$('videoPlaceholder').classList.remove('hidden');
+  document.body.classList.remove('call-mode');
+  parentId=await makePeer();
+  await connectToBaby(babyId);
+ }catch(e){
+  status('parentStatus','Não foi possível reconectar: '+(e.message||e));
+  $('reconnectButton').classList.remove('hidden');
+ }finally{
+  reconnectingParent=false;$('reconnectButton').disabled=false;$('reconnectButton').textContent='↻ Reconectar câmera';
+ }
+}
+$('reconnectButton').onclick=()=>reconnectParent(true);
 $('scanQr').onclick=async()=>{
  try{
   if(!window.Html5Qrcode)throw Error('O leitor não carregou. Atualize a página e tente novamente.');
