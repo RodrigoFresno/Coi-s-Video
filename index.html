@@ -88,7 +88,7 @@ function handleIncomingCall(call){
   call.answer();
   call.on('stream',stream=>{$('parentCamOnBaby').srcObject=stream;$('parentCamOnBaby').classList.remove('hidden');$('parentCamOnBaby').play().catch(()=>{});status('babyStatus','O responsável está vendo você pela câmera dele.')});
   call.on('close',()=>{$('parentCamOnBaby').srcObject=null;$('parentCamOnBaby').classList.add('hidden');status('babyStatus','Câmera do quarto ligada.')});
- }else call.answer();
+ }else if(type==='baby-video'){call.answer();call.on('stream',stream=>{remoteStream=stream;$('parentVideo').srcObject=stream;$('parentVideo').classList.remove('hidden');$('videoPlaceholder').classList.add('hidden');$('myCamera').disabled=false;$('talk').disabled=false;$('parentVideo').play().catch(()=>{});status('parentStatus','Câmera do quarto conectada.');badge('Ao vivo',true)});call.on('close',()=>{remoteStream=null;$('parentVideo').srcObject=null;$('parentVideo').classList.add('hidden');$('videoPlaceholder').classList.remove('hidden');status('parentStatus','Vídeo do quarto desconectado.')});}else call.answer();
 }
 $('startBaby').onclick=async()=>{
  try{
@@ -113,7 +113,7 @@ $('startBaby').onclick=async()=>{
 async function connectToBaby(code){
  if(connecting)return;connecting=true;
  try{
-  const id=String(code||'').trim();if(!id)throw Error('QR Code sem código de conexão.');
+  const id=String(code||'').trim();if(!id)throw Error('QR Code sem código de conexão.');babyId=id;
   $('scanQr').disabled=true;status('parentStatus','Conectando ao celular do quarto…');
   if(!peer)parentId=await makePeer();
   const conn=peer.connect(id,{reliable:true});let opened=false;
@@ -159,12 +159,17 @@ $('switchCamera').onclick=async()=>{
   media.removeTrack(oldTrack);media.addTrack(newTrack);
   fresh.getTracks().filter(t=>t!==newTrack).forEach(t=>t.stop());
   cameraFacing=next;$('babyPreview').srcObject=media;
+  if(!sender&&parentId)sendBabyVideo();
   status('babyStatus',next==='user'?'Câmera frontal ligada.':'Câmera traseira ligada.');
  }catch(e){
   status('babyStatus','Falha ao trocar câmera: '+(e.message||e));
   try{const restore=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:oldFacing}},audio:false});const track=restore.getVideoTracks()[0];media.removeTrack(oldTrack);media.addTrack(track);$('babyPreview').srcObject=media;cameraFacing=oldFacing}catch(err){}
  }finally{btn.disabled=false}
 };
+async function toggleMyCamera(){if(myCameraOn){if(parentCameraCall){try{parentCameraCall.close()}catch(e){}parentCameraCall=null}if(parentCameraStream){parentCameraStream.getTracks().forEach(t=>t.stop());parentCameraStream=null}$('myPreview').srcObject=null;$('myPreview').classList.add('hidden');myCameraOn=false;$('myCamera').textContent='📷 Ligar minha câmera';status('parentStatus','Sua câmera está desligada. Você continua vendo o quarto.');return;}try{if(!babyId||!peer)throw Error('Conecte ao quarto primeiro.');parentCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'user'},width:{ideal:640},height:{ideal:480}},audio:false});$('myPreview').srcObject=parentCameraStream;$('myPreview').classList.remove('hidden');parentCameraCall=peer.call(babyId,parentCameraStream,{metadata:{type:'parent-camera'}});myCameraOn=true;$('myCamera').textContent='⏹ Desligar minha câmera';parentCameraCall.on('close',()=>{if(myCameraOn){myCameraOn=false;$('myCamera').textContent='📷 Ligar minha câmera'}});parentCameraCall.on('error',e=>status('parentStatus','Erro na sua câmera: '+e.message));status('parentStatus','Sua câmera está ligada. A Chloe poderá ver você.');}catch(e){status('parentStatus','Não foi possível ligar sua câmera: '+(e.message||e));if(parentCameraStream){parentCameraStream.getTracks().forEach(t=>t.stop());parentCameraStream=null}}}
+async function startTalk(){try{if(!peer||!babyId)throw Error('Conecte ao quarto primeiro.');if(micStream)return;micStream=await navigator.mediaDevices.getUserMedia({audio:true});const talkCall=peer.call(babyId,micStream,{metadata:{type:'talk'}});talkCall.on('error',e=>status('parentStatus','Erro ao falar: '+e.message));status('parentStatus','Microfone ligado. Fale agora.');}catch(e){status('parentStatus','Não foi possível abrir o microfone: '+(e.message||e))}}
+function stopTalk(){if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}status('parentStatus','Microfone desligado.')}
+$('myCamera').onclick=toggleMyCamera;$('talk').addEventListener('pointerdown',e=>{e.preventDefault();startTalk()});['pointerup','pointerleave','pointercancel'].forEach(ev=>$('talk').addEventListener(ev,stopTalk));
 function sendBabyVideo(){
  if(!parentId||!media||!peer)return;
  if(videoCall){try{videoCall.close()}catch(e){}}
