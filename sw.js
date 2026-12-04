@@ -1,4 +1,4 @@
-const CACHE='monitor-chloe-v05';
+const CACHE='monitor-chloe-v06';
 const CORE=['./','./index.html','./manifest.webmanifest'];
 
 self.addEventListener('install', event => {
