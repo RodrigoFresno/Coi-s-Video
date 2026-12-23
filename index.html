@@ -72,14 +72,15 @@ body.babycall .brand,body.babycall main>.note,body.babycall .foot{display:none!i
 body.babycall #babyPanel{display:block!important;position:fixed;inset:0;z-index:20;margin:0;padding:0;border:0;border-radius:0;background:#000;height:100svh}
 body.babycall #babyPanel h2,body.babycall #babyPanel .sub,body.babycall #babyStatus,body.babycall #startBaby,body.babycall #babyCodeBox,body.babycall #babyTools{display:none!important}
 body.babycall #babyPanel .videoWrap{position:absolute;inset:0;margin:0;width:100%;height:100%;max-height:none;aspect-ratio:auto;border-radius:0}
-body.babycall #parentCam{opacity:1!important;display:block!important;position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none!important;aspect-ratio:auto!important;object-fit:cover;border:0;border-radius:0;z-index:1;background:#000}
-body.babycall #babyPreview{top:calc(env(safe-area-inset-top) + 14px);right:14px;width:25%!important;max-width:112px;z-index:3}
+body.babycall #babyPreview{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none!important;aspect-ratio:auto!important;object-fit:cover;border:0;border-radius:0;z-index:1}
+body.babycall.parentcam #parentCam{opacity:1!important;display:block!important;position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none!important;aspect-ratio:auto!important;object-fit:cover;border:0;border-radius:0;z-index:1;background:#000}
+body.babycall.parentcam #babyPreview{top:calc(env(safe-area-inset-top) + 14px);right:14px;width:25%!important;height:auto!important;aspect-ratio:3/4;max-width:112px;z-index:3;border:2px solid #fff;border-radius:16px}
 body.babycall #rolePanel{display:none!important}
 #babyBanner{position:absolute;z-index:4;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 22px);text-align:center;background:#070a11b8;backdrop-filter:blur(14px);border:1px solid #ffffff26;border-radius:16px;padding:13px;font-weight:750;font-size:15px;display:none}
 body.babycall #babyBanner{display:block}
 </style></head>
 <body><main>
-<div class="brand"><div><b>◉ MONITOR CHLOE</b><small>Monitor ao vivo · v2.1</small></div><div id="badge" class="pill">Não conectado</div></div>
+<div class="brand"><div><b>◉ MONITOR CHLOE</b><small>Monitor ao vivo · v2.2</small></div><div id="badge" class="pill">Não conectado</div></div>
 
 <div id="rolePanel" class="panel"><h2>Qual aparelho é este?</h2><p class="sub">Escolha uma vez. O aparelho lembra e o pareamento fica salvo — QR só na primeira vez.</p><div class="roles">
 <button class="role" id="babyRole">📷 Celular da Chloe<span>Fica no quarto, apontado pra ela, ligado na energia.</span></button>
@@ -142,7 +143,7 @@ body.babycall #babyBanner{display:block}
 <p class="note">Celular do quarto: página aberta e na energia. No iPhone, a janelinha mantém ela visível por cima do Spotify e de outros apps. Não substitui supervisão presencial.</p>
 <div class="foot">Monitor Chloe · ao vivo, sem gravação nesta página.</div>
 </main>
-<audio id="remoteAudio" autoplay playsinline class="hidden"></audio>
+<audio id="remoteAudio" autoplay playsinline></audio><audio id="babyAudio" autoplay playsinline></audio>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -205,7 +206,7 @@ async function keepAwake(){try{if('wakeLock'in navigator&&!wakeLock){wakeLock=aw
 function backoff(){return Math.min(20000,900*Math.pow(1.7,Math.min(attempt,7)))+Math.random()*500}
 function sendSig(msg){try{if(dataConn&&dataConn.open){dataConn.send(msg);return true}}catch(e){}return false}
 function diagText(){
- return ['papel: '+(role==='baby'?'celular da Chloe':'iPhone do pai')+' · v2.1'+(standalone?' · app tela de início':' · navegador'),
+ return ['papel: '+(role==='baby'?'celular da Chloe':'iPhone do pai')+' · v2.2'+(standalone?' · app tela de início':' · navegador'),
  'sinalização: '+(peerOpen?'conectada':'fora')+' · canal: '+(dataConn&&dataConn.open?'aberto':'fechado'),
  'chamada: '+(pc?pc.connectionState+' / ICE '+pc.iceConnectionState+' / sinalização '+pc.signalingState:'nenhuma'),
  'último quadro: '+(lastFrameAt?Math.max(0,Math.round((Date.now()-lastFrameAt)/100)/10)+'s atrás':'nunca')+' · qualidade nível '+qualityTier,
@@ -420,10 +421,16 @@ async function onBabySig(msg){
   status('parentStatus',msg.on?'<span class="dot on"></span>Ela está ouvindo você. 🎙':'<span class="dot on"></span>Ao vivo.');
  }
 }
+let babyStream=null;
 function attachBabyVideo(stream){
+ babyStream=stream;
  const v=$('parentVideo');
  if(v.srcObject!==stream)v.srcObject=stream;
- v.muted=!listenOn;v.volume=1;v.autoPictureInPicture=true;
+ v.muted=true;v.volume=1;v.autoPictureInPicture=true;
+ const a=$('babyAudio');
+ if(a.srcObject!==stream)a.srcObject=stream;
+ a.muted=!listenOn;a.volume=1;
+ if(listenOn)a.play().catch(()=>{});
  v.classList.remove('hidden');$('videoPlaceholder').classList.add('hidden');
  document.body.classList.add('call');$('connectArea').classList.add('hidden');
  ['audioBtn','pipBtn','myCamera','talkBtn'].forEach(id=>$(id).disabled=false);
@@ -501,11 +508,12 @@ $('mixSpotify').onchange=()=>{setAudioSession();status('parentStatus',$('mixSpot
 $('audioBtn').onclick=()=>{
  listenOn=!listenOn;setAudioSession();
  if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
- const v=$('parentVideo');v.muted=!listenOn;
+ const v=$('parentVideo');v.muted=true;
+ const a=$('babyAudio');a.muted=!listenOn;a.volume=1;
  $('audioBtn').classList.toggle('active',listenOn);
  $('audioBtn').innerHTML='<span class="ic">'+(listenOn?'🔇':'🔊')+'</span>'+(listenOn?'Silenciar':'Ouvir');
- if(listenOn)v.play().then(()=>status('parentStatus','<span class="dot on"></span>Ouvindo o quarto'+($('mixSpotify').checked?' junto com sua música. Se não ouvir nada, confira a chavinha de silencioso.':'.')))
-  .catch(()=>{listenOn=false;v.muted=true;$('audioBtn').classList.remove('active');status('parentStatus','Toque de novo pra liberar o áudio.')});
+ if(listenOn)$('babyAudio').play().then(()=>status('parentStatus','<span class="dot on"></span>Ouvindo o quarto'+($('mixSpotify').checked?' junto com sua música. Se não ouvir nada, confira a chavinha de silencioso.':'.')))
+  .catch(()=>{listenOn=false;$('babyAudio').muted=true;$('audioBtn').classList.remove('active');status('parentStatus','Toque de novo pra liberar o áudio.')});
  else status('parentStatus','<span class="dot on"></span>Áudio do quarto silenciado. Sua música segue tocando.');
 };
 /* janelinha: no iPhone ela NÃO abre dentro do app da tela de início
@@ -668,6 +676,9 @@ function showBabyQr(){
    sem isso o navegador silencia a voz que chega depois */
 function unlockRemoteAudio(){
  const a=$('remoteAudio');a.muted=false;a.volume=1;
+ if(!a.srcObject){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();
+  const dst=ctx.createMediaStreamDestination();const o=ctx.createOscillator(),g=ctx.createGain();
+  g.gain.value=0;o.connect(g);g.connect(dst);o.start();a.srcObject=dst.stream}catch(e){}}
  a.play().then(()=>{audioUnlocked=true}).catch(()=>{});
 }
 async function startBabyCamera(){
@@ -707,9 +718,9 @@ document.addEventListener('pointerdown',()=>{if(role==='baby'&&!audioUnlocked)un
 function onParentData(conn){
  if(dataConn&&dataConn!==conn){try{dataConn.close()}catch(e){}}
  dataConn=conn;lastPongAt=Date.now();
- conn.on('open',()=>status('babyStatus','Papai conectado. Iniciando vídeo…'));
+ conn.on('open',()=>{babyConnected=true;updateBabyCall();status('babyStatus','Papai conectado. Iniciando vídeo…')});
  wireData(conn,onParentSig,()=>{
-  babyParentCamOn=false;updateBabyCall();
+  babyParentCamOn=false;babyConnected=false;updateBabyCall();
   status('babyStatus','Papai saiu. Câmera continua ligada e o código é o mesmo — quando ele voltar, conecta sozinho.');
   badge('Quarto pronto');
  });
@@ -733,10 +744,13 @@ async function onParentSig(msg){
   sendSig({type:'talking-ack',on:!!msg.on});
  }
 }
+let babyConnected=false;
 function updateBabyCall(){
  const on=babyParentCamOn&&!!$('parentCam').srcObject;
  $('parentCam').classList.toggle('ghost',!on);
- document.body.classList.toggle('babycall',!!on);
+ document.body.classList.toggle('babycall',babyConnected);
+ document.body.classList.toggle('parentcam',!!on);
+ $('babyBanner').textContent=on?'♥ Papai está aqui':'♥ Papai está vendo você';
 }
 async function startCall(restartIce){
  if(role!=='baby'||!media||callBusy)return;
