@@ -1,43 +1,40 @@
-MONITOR CHLOE v1.0
+MONITOR CHLOE 2.0 — projeto novo
 
-Arquivos: index.html, manifest.webmanifest e sw.js. Publique em HTTPS
-(ex.: GitHub Pages) e abra o mesmo endereço nos dois aparelhos.
+INTENÇÃO: pai na academia, filha dormindo em casa. Abrir e ver ela,
+sair pro Spotify com ela na janelinha por cima, voltar e ela continua
+lá. QR lido uma única vez na vida do pareamento.
 
 COMO USAR
-1) No celular da Chloe: toque "Celular da Chloe", permita câmera e
-   microfone e mantenha a página aberta, aparelho na energia.
-2) No iPhone: toque "Seu iPhone" e leia o QR Code uma única vez.
-   O pareamento fica salvo: nas próximas vezes ele reconecta sozinho,
-   sem QR, mesmo se um dos lados fechar e reabrir a página.
-3) Botões no iPhone: "Ouvir o quarto" (padrão é mudo, pra não pausar
-   sua música; o áudio mistura com o Spotify), "Janelinha (PiP)" pra
-   continuar vendo por cima de outros apps, "Minha câmera" pra ela
-   ver você e "Segure para falar".
+1) Celular da Chloe: abrir o link, "Celular da Chloe", ligar a câmera,
+   deixar a página aberta e na energia.
+2) iPhone: adicionar à tela de início, abrir pelo ícone, "Seu iPhone",
+   ler o QR uma vez. Depois abre direto nela, sem QR e sem botão.
+3) Botões: Ouvir (mistura com o Spotify), Janelinha (PiP), Minha
+   câmera, e "Toque para falar com ela" (toque liga, toque desliga;
+   segurar também funciona).
 
-O QUE MUDOU NA v1.0 (a v0.9 caía e não voltava)
-- Código permanente por aparelho (antes mudava a cada abertura, e o
-  código salvo no iPhone apontava pra um aparelho que não existia mais).
-- Reconexão infinita com espera crescente (antes desistia após
-  2 tentativas e só voltava tocando no botão).
-- Vigia de imagem: se os quadros param por 7s, reconecta sozinho,
-  mesmo que a conexão pareça viva (antes imagem congelada era
-  considerada "saudável" e nada acontecia).
-- Uma única chamada nos dois sentidos (antes eram 3 conexões
-  separadas; falar e ligar a câmera derrubavam/renegociavam tudo).
-- Link do QR (?join=) agora é lido de verdade ao abrir.
-- PiP real no iPhone e áudio do quarto misturando com o Spotify.
-- Ao cair, mantém o último quadro com aviso, sem apagar a tela.
-- Botão Diagnóstico nos dois lados pra ver onde está o problema.
+POR QUE A JANELINHA NÃO ABRIA
+Bug conhecido do iPhone: PiP de vídeo web não abre dentro do app da
+tela de início, só no Safari. A 2.0 tenta os caminhos oficiais e, se
+estiver no app, oferece abrir no Safari já conectado — lá a janelinha
+funciona por cima do Spotify.
+
+O QUE A 2.0 FAZ DE DIFERENTE
+- Chamada WebRTC própria (PeerJS só entrega os recados): recuperação
+  em camadas — ICE restart rápido sem derrubar, reconstruir a chamada,
+  reconectar tudo — infinitamente, com vigia de imagem.
+- Codec H.264 (hardware do iPhone), qualidade adaptativa conforme a
+  rede (perda/ping), baixa latência, TURN também via TCP.
+- Falar de verdade: a voz do pai destrava no celular dela ao ligar a
+  câmera (antes o navegador silenciava), com confirmação na tela.
+- Interface de chamada: status ao vivo, qualidade do sinal, controles
+  grandes. Pareamento da v1.0 continua valendo, sem ler QR de novo.
 
 LIMITES HONESTOS
-- Sinalização e TURN gratuitos do PeerJS: funcionam, mas sem garantia.
-  Para uso sério e longe de casa, o próximo passo é um servidor TURN
-  próprio (coturn) ou um plano de TURN.
-- iPhone com a tela bloqueada ou o app fechado de vez: o iOS suspende
-  a página e a imagem para. Com a janelinha (PiP) aberta ela continua.
-  Ao voltar pro app, reconecta sozinho em segundos.
-- Falar pelo microfone pausa o Spotify enquanto você segura o botão
-  (limite do iOS). Ouvir o quarto, não: mistura com a música.
-- Quem tiver o QR/código consegue ver a câmera. Não compartilhe foto
-  do QR. Se vazar, use "Gerar código novo" no celular da Chloe.
-- Não substitui supervisão presencial de uma criança.
+- iPhone bloqueado/app fechado: o iOS suspende e a imagem pausa;
+  voltou, reconecta sozinho. Com a janelinha aberta, continua.
+- Falar pausa o Spotify enquanto o microfone está ligado (iOS).
+- Sinalização/TURN gratuitos do PeerJS, sem garantia; próximo passo
+  sério seria TURN próprio.
+- Quem tiver o QR/código vê a câmera. Não compartilhe foto do QR.
+- Não substitui supervisão presencial.
