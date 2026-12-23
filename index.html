@@ -80,7 +80,7 @@ body.babycall #rolePanel{display:none!important}
 body.babycall #babyBanner{display:block}
 </style></head>
 <body><main>
-<div class="brand"><div><b>◉ MONITOR CHLOE</b><small>Monitor ao vivo · v2.2</small></div><div id="badge" class="pill">Não conectado</div></div>
+<div class="brand"><div><b>◉ MONITOR CHLOE</b><small>Monitor ao vivo · v2.3</small></div><div id="badge" class="pill">Não conectado</div></div>
 
 <div id="rolePanel" class="panel"><h2>Qual aparelho é este?</h2><p class="sub">Escolha uma vez. O aparelho lembra e o pareamento fica salvo — QR só na primeira vez.</p><div class="roles">
 <button class="role" id="babyRole">📷 Celular da Chloe<span>Fica no quarto, apontado pra ela, ligado na energia.</span></button>
@@ -206,7 +206,7 @@ async function keepAwake(){try{if('wakeLock'in navigator&&!wakeLock){wakeLock=aw
 function backoff(){return Math.min(20000,900*Math.pow(1.7,Math.min(attempt,7)))+Math.random()*500}
 function sendSig(msg){try{if(dataConn&&dataConn.open){dataConn.send(msg);return true}}catch(e){}return false}
 function diagText(){
- return ['papel: '+(role==='baby'?'celular da Chloe':'iPhone do pai')+' · v2.2'+(standalone?' · app tela de início':' · navegador'),
+ return ['papel: '+(role==='baby'?'celular da Chloe':'iPhone do pai')+' · v2.3'+(standalone?' · app tela de início':' · navegador'),
  'sinalização: '+(peerOpen?'conectada':'fora')+' · canal: '+(dataConn&&dataConn.open?'aberto':'fechado'),
  'chamada: '+(pc?pc.connectionState+' / ICE '+pc.iceConnectionState+' / sinalização '+pc.signalingState:'nenhuma'),
  'último quadro: '+(lastFrameAt?Math.max(0,Math.round((Date.now()-lastFrameAt)/100)/10)+'s atrás':'nunca')+' · qualidade nível '+qualityTier,
@@ -421,7 +421,21 @@ async function onBabySig(msg){
   status('parentStatus',msg.on?'<span class="dot on"></span>Ela está ouvindo você. 🎙':'<span class="dot on"></span>Ao vivo.');
  }
 }
-let babyStream=null;
+let babyStream=null,boostCtx=null,boostGain=null,boostSrc=null;
+function boostBabyAudio(){
+ try{
+  if(!boostCtx){boostCtx=new(window.AudioContext||window.webkitAudioContext)();
+   const comp=boostCtx.createDynamicsCompressor();
+   comp.threshold.value=-24;comp.ratio.value=6;
+   boostGain=boostCtx.createGain();boostGain.connect(comp);comp.connect(boostCtx.destination)}
+  if(boostCtx.state==='suspended')boostCtx.resume();
+  if(babyStream&&(!boostSrc||boostSrc._stream!==babyStream)){
+   if(boostSrc)try{boostSrc.disconnect()}catch(e){}
+   boostSrc=boostCtx.createMediaStreamSource(babyStream);boostSrc._stream=babyStream;
+   boostSrc.connect(boostGain)}
+  boostGain.gain.value=3.2;
+ }catch(e){const a=$('babyAudio');a.muted=false;a.play().catch(()=>{})}
+}
 function attachBabyVideo(stream){
  babyStream=stream;
  const v=$('parentVideo');
@@ -509,8 +523,9 @@ $('audioBtn').onclick=()=>{
  listenOn=!listenOn;setAudioSession();
  if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
  const v=$('parentVideo');v.muted=true;
- const a=$('babyAudio');a.muted=!listenOn;a.volume=1;
+ const a=$('babyAudio');a.muted=true;a.volume=1;
  $('audioBtn').classList.toggle('active',listenOn);
+ if(listenOn)boostBabyAudio();else if(boostGain)boostGain.gain.value=0;
  $('audioBtn').innerHTML='<span class="ic">'+(listenOn?'🔇':'🔊')+'</span>'+(listenOn?'Silenciar':'Ouvir');
  if(listenOn)$('babyAudio').play().then(()=>status('parentStatus','<span class="dot on"></span>Ouvindo o quarto'+($('mixSpotify').checked?' junto com sua música. Se não ouvir nada, confira a chavinha de silencioso.':'.')))
   .catch(()=>{listenOn=false;$('babyAudio').muted=true;$('audioBtn').classList.remove('active');status('parentStatus','Toque de novo pra liberar o áudio.')});
@@ -570,7 +585,7 @@ $('myCamera').onclick=async()=>{
   myCameraOn=false;
   if(myCamStream){myCamStream.getTracks().forEach(t=>t.stop());myCamStream=null}
   $('myPreview').srcObject=null;$('myPreview').classList.add('hidden');
-  await swapTrack('video',phVideo);sendSig({type:'parent-camera',on:false});
+  await swapTrack('video',phVideo);sendSig({type:'parent-camera',on:false});sendSig({type:'reoffer'});
   $('myCamera').classList.remove('active');
   $('myCamera').innerHTML='<span class="ic">📷</span>Minha câmera';
   status('parentStatus','Sua câmera desligou. Você continua vendo ela.');
@@ -582,7 +597,7 @@ $('myCamera').onclick=async()=>{
   $('myPreview').srcObject=myCamStream;$('myPreview').classList.remove('hidden');
   $('myPreview').play().catch(()=>{});
   const ok=await swapTrack('video',myCamStream.getVideoTracks()[0]);
-  sendSig({type:'parent-camera',on:true});applyQuality();
+  sendSig({type:'parent-camera',on:true});sendSig({type:'reoffer'});applyQuality();
   $('myCamera').classList.add('active');
   $('myCamera').innerHTML='<span class="ic">⏹</span>Desligar câmera';
   status('parentStatus',ok?'Sua câmera está ligada. Ela pode ver você. ♥':'Câmera ligada aqui, mas a chamada ainda está se refazendo — ela entra sozinha.');
@@ -598,7 +613,7 @@ async function setTalk(on){
   if(on){
    setAudioSession();
    if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
-   micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+   micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
    const ok=await swapTrack('audio',micStream.getAudioTracks()[0]);
    talkOn=true;sendSig({type:'talking',on:true});
    $('talkBtn').classList.add('live');$('talkBtn').textContent='🎙 Falando com ela… toque pra parar';
@@ -619,6 +634,7 @@ $('talkBtn').addEventListener('pointerdown',e=>{e.preventDefault();talkDownAt=Da
 $('talkBtn').addEventListener('pointerup',e=>{e.preventDefault();if(talkOn&&Date.now()-talkDownAt>900)setTalk(false);else if(talkOn&&talkDownAt&&window._talkWasOn)setTalk(false);window._talkWasOn=talkOn});
 $('talkBtn').addEventListener('contextmenu',e=>e.preventDefault());
 
+$('flipHerBtn').onclick=()=>{sendSig({type:'flip'});status('parentStatus','Pedindo pra virar a câmera dela…')};
 $('diagBtn').onclick=()=>{const el=$('diagBox');el.classList.toggle('hidden');el.textContent=diagText()};
 $('babyDiagBtn').onclick=()=>{const el=$('babyDiag');el.classList.toggle('hidden');el.textContent=diagText()};
 $('forceReconnect').onclick=()=>{attempt=0;connecting=false;if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}requestRecovery(true);connectToBaby()};
@@ -689,7 +705,7 @@ async function startBabyCamera(){
   else store.set('chloeBabyId',babyId);
   media=await navigator.mediaDevices.getUserMedia({
    video:{facingMode:{ideal:cameraFacing},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24}},
-   audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+   audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
   media.getVideoTracks().forEach(t=>{t.contentHint='motion';
    t.addEventListener('ended',()=>{status('babyStatus','Câmera interrompida, religando sozinha…');restartBabyCamera()})});
   $('babyPreview').srcObject=media;$('babyPreview').play().catch(()=>{});
@@ -737,6 +753,8 @@ async function onParentSig(msg){
   if(pc.remoteDescription){try{await pc.addIceCandidate(msg.candidate)}catch(e){}}else iceQueue.push(msg.candidate);
  }
  else if(msg.type==='quality'){qualityTier=Math.max(0,Math.min(3,msg.tier|0));applyQuality()}
+ else if(msg.type==='flip'){flipCamera()}
+ else if(msg.type==='reoffer'){startCall(false)}
  else if(msg.type==='parent-camera'){babyParentCamOn=!!msg.on;updateBabyCall()}
  else if(msg.type==='talking'){
   $('babyBanner').textContent=msg.on?'🎙 Papai falando com você':'♥ Papai está aqui';
@@ -749,7 +767,7 @@ function updateBabyCall(){
  const on=babyParentCamOn&&!!$('parentCam').srcObject;
  $('parentCam').classList.toggle('ghost',!on);
  document.body.classList.toggle('babycall',babyConnected);
- document.body.classList.toggle('parentcam',!!on);
+ document.body.classList.toggle('parentcam',!!on);$('flipCallBtn').classList.toggle('hidden',!babyConnected);
  $('babyBanner').textContent=on?'♥ Papai está aqui':'♥ Papai está vendo você';
 }
 async function startCall(restartIce){
