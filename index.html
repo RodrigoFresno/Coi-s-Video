@@ -80,7 +80,7 @@ body.babycall #rolePanel{display:none!important}
 body.babycall #babyBanner{display:block}
 </style></head>
 <body><main>
-<div class="brand"><div><b>◉ MONITOR CHLOE</b><small>Monitor ao vivo · v2.3</small></div><div id="badge" class="pill">Não conectado</div></div>
+<div class="brand"><div><b>◉ MONITOR CHLOE</b><small>Monitor ao vivo · v2.4</small></div><div id="badge" class="pill">Não conectado</div></div>
 
 <div id="rolePanel" class="panel"><h2>Qual aparelho é este?</h2><p class="sub">Escolha uma vez. O aparelho lembra e o pareamento fica salvo — QR só na primeira vez.</p><div class="roles">
 <button class="role" id="babyRole">📷 Celular da Chloe<span>Fica no quarto, apontado pra ela, ligado na energia.</span></button>
@@ -121,7 +121,7 @@ body.babycall #babyBanner{display:block}
 <div class="placeholder" id="videoPlaceholder">A imagem da Chloe vai aparecer aqui, em tela cheia.</div>
 <video id="parentVideo" autoplay muted playsinline disablepictureinpicture="false" class="hidden"></video>
 <video id="myPreview" class="selfView hidden" autoplay muted playsinline></video>
-<div id="topBar"><div id="livePill"><span class="dot" id="liveDot"></span><span id="liveText">Conectando…</span></div><div id="sigPill">sinal —</div></div>
+<div id="topBar"><div id="livePill"><span class="dot" id="liveDot"></span><span id="liveText">Conectando…</span></div><div id="sigPill">sinal —</div><button id="stopAutoBtn" class="hidden" style="background:rgba(20,24,32,.8);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:9px 13px;font-weight:800">⏸ Parar / ler QR</button></div>
 <div id="controls">
 <div class="row">
 <button class="ctl" id="audioBtn" disabled><span class="ic">🔊</span>Ouvir</button>
@@ -206,7 +206,7 @@ async function keepAwake(){try{if('wakeLock'in navigator&&!wakeLock){wakeLock=aw
 function backoff(){return Math.min(20000,900*Math.pow(1.7,Math.min(attempt,7)))+Math.random()*500}
 function sendSig(msg){try{if(dataConn&&dataConn.open){dataConn.send(msg);return true}}catch(e){}return false}
 function diagText(){
- return ['papel: '+(role==='baby'?'celular da Chloe':'iPhone do pai')+' · v2.3'+(standalone?' · app tela de início':' · navegador'),
+ return ['papel: '+(role==='baby'?'celular da Chloe':'iPhone do pai')+' · v2.4'+(standalone?' · app tela de início':' · navegador'),
  'sinalização: '+(peerOpen?'conectada':'fora')+' · canal: '+(dataConn&&dataConn.open?'aberto':'fechado'),
  'chamada: '+(pc?pc.connectionState+' / ICE '+pc.iceConnectionState+' / sinalização '+pc.signalingState:'nenhuma'),
  'último quadro: '+(lastFrameAt?Math.max(0,Math.round((Date.now()-lastFrameAt)/100)/10)+'s atrás':'nunca')+' · qualidade nível '+qualityTier,
@@ -337,18 +337,19 @@ function showRole(r){
   if(babyId)status('parentStatus','Pareamento salvo. Toque em “Continuar vendo a Chloe” — sem QR.');
  }
 }
-$('babyRole').onclick=()=>showRole('baby');
+$('babyRole').onclick=()=>{showRole('baby');setTimeout(()=>{if(!media)startBabyCamera()},400)};
 $('parentRole').onclick=()=>showRole('parent');
 function liveUI(state,text){
  $('liveDot').className='dot'+(state==='on'?' on':state==='try'?' try':'');
  $('liveText').textContent=text;
 }
+let autoStopped=false;
 function scheduleReconnect(delay){
- if(role!=='parent'||!babyId||reconnectTimer||connecting)return;
+ if(autoStopped||role!=='parent'||!babyId||reconnectTimer||connecting)return;
  reconnectTimer=setTimeout(()=>{reconnectTimer=null;connectToBaby()},delay==null?backoff():delay);
 }
 async function connectToBaby(){
- if(role!=='parent'||!babyId||connecting)return;
+ if(autoStopped||role!=='parent'||!babyId||connecting)return;
  connecting=true;
  try{
   setAudioSession();placeholders();
@@ -377,7 +378,7 @@ async function connectToBaby(){
   lastError=e.message||String(e);attempt++;
   liveUI('try','Reconectando…');
   status('parentStatus','<span class="dot try"></span>Sem conexão agora ('+lastError+'). Tentando de novo sozinho em '+Math.round(backoff()/1000)+'s.'+(attempt>=4?' Confira se o celular do quarto está aberto na página e com internet.':''));
-  badge('Reconectando…','warn');
+  badge('Reconectando…','warn');if(attempt>=2)$('stopAutoBtn').classList.remove('hidden');
   scheduleReconnect(backoff());
  }finally{connecting=false}
 }
@@ -446,7 +447,7 @@ function attachBabyVideo(stream){
  a.muted=!listenOn;a.volume=1;
  if(listenOn)a.play().catch(()=>{});
  v.classList.remove('hidden');$('videoPlaceholder').classList.add('hidden');
- document.body.classList.add('call');$('connectArea').classList.add('hidden');
+ document.body.classList.add('call');$('connectArea').classList.add('hidden');$('stopAutoBtn').classList.add('hidden');
  ['audioBtn','pipBtn','myCamera','talkBtn'].forEach(id=>$(id).disabled=false);
  v.play().catch(()=>{});
  keepAwake();watchFrames(v);
@@ -638,7 +639,19 @@ $('flipHerBtn').onclick=()=>{sendSig({type:'flip'});status('parentStatus','Pedin
 $('diagBtn').onclick=()=>{const el=$('diagBox');el.classList.toggle('hidden');el.textContent=diagText()};
 $('babyDiagBtn').onclick=()=>{const el=$('babyDiag');el.classList.toggle('hidden');el.textContent=diagText()};
 $('forceReconnect').onclick=()=>{attempt=0;connecting=false;if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}requestRecovery(true);connectToBaby()};
-$('resumeBtn').onclick=()=>{attempt=0;connectToBaby()};
+$('resumeBtn').onclick=()=>{autoStopped=false;attempt=0;$('stopAutoBtn').classList.add('hidden');connectToBaby()};
+$('stopAutoBtn').onclick=()=>{
+ autoStopped=true;attempt=0;
+ if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}
+ if(dataConn){try{dataConn.close()}catch(e){}dataConn=null}
+ if(pc){try{pc.close()}catch(e){}pc=null}
+ document.body.classList.remove('call');
+ $('connectArea').classList.remove('hidden');
+ $('resumeBtn').classList.toggle('hidden',!babyId);
+ $('stopAutoBtn').classList.add('hidden');
+ liveUI('','Parado');badge('Não conectado');
+ status('parentStatus','Reconexão automática parada. Toque em Continuar pra tentar de novo, ou leia o QR Code do celular do quarto.');
+};
 let forgetArmed=false;
 $('forgetBtn').onclick=()=>{
  if(!forgetArmed){forgetArmed=true;$('forgetBtn').textContent='Tem certeza? Toque de novo pra esquecer';setTimeout(()=>{forgetArmed=false;$('forgetBtn').textContent='Esquecer este pareamento'},4000);return}
