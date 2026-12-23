@@ -79,7 +79,7 @@ body.babycall #rolePanel{display:none!important}
 body.babycall #babyBanner{display:block}
 </style></head>
 <body><main>
-<div class="brand"><div><b>◉ MONITOR CHLOE</b><small>Monitor ao vivo · v2.0</small></div><div id="badge" class="pill">Não conectado</div></div>
+<div class="brand"><div><b>◉ MONITOR CHLOE</b><small>Monitor ao vivo · v2.1</small></div><div id="badge" class="pill">Não conectado</div></div>
 
 <div id="rolePanel" class="panel"><h2>Qual aparelho é este?</h2><p class="sub">Escolha uma vez. O aparelho lembra e o pareamento fica salvo — QR só na primeira vez.</p><div class="roles">
 <button class="role" id="babyRole">📷 Celular da Chloe<span>Fica no quarto, apontado pra ela, ligado na energia.</span></button>
@@ -156,7 +156,30 @@ body.babycall #babyBanner{display:block}
    H.264 (decodificação por hardware no iPhone), qualidade adaptativa
    e reconexão em camadas que nunca desiste. */
 const $=id=>document.getElementById(id);
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+ set(k,v){try{localStorage.setItem(k,v)}catch(e){}
+  try{document.cookie=k+'='+encodeURIComponent(v)+';max-age=31536000;path=/;SameSite=Lax;Secure'}catch(e){}
+  idbSet(k,v)},
+ del(k){try{localStorage.removeItem(k)}catch(e){}
+  try{document.cookie=k+'=;max-age=0;path=/;SameSite=Lax;Secure'}catch(e){}
+  idbSet(k,'')}};
+function idbSet(k,v){try{const r=indexedDB.open('monitor-chloe',1);
+ r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+ r.onsuccess=()=>{try{r.result.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}}catch(e){}}
+function idbGet(k){return new Promise(res=>{try{const r=indexedDB.open('monitor-chloe',1);
+ r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+ r.onsuccess=()=>{try{const q=r.result.transaction('kv').objectStore('kv').get(k);
+  q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}};
+ r.onerror=()=>res(null)}catch(e){res(null)}})}
+function cookieGet(k){try{const m=document.cookie.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?decodeURIComponent(m[1]):null}catch(e){return null}}
+async function restorePairing(){
+ if(!babyId)babyId=cookieGet('chloeBabyId')||'';
+ if(!babyId)babyId=(await idbGet('chloeBabyId'))||'';
+ if(babyId)store.set('chloeBabyId',babyId);
+ let r=store.get('chloeRole')||cookieGet('chloeRole')||await idbGet('chloeRole');
+ if(r)store.set('chloeRole',r);
+ return r;
+}
 function randHex(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return[...a].map(b=>b.toString(16).padStart(2,'0')).join('')}
 function fixedId(key,prefix,bytes){let id=store.get(key);if(!id||!/^[A-Za-z0-9_-]+$/.test(id)){id=prefix+randHex(bytes);store.set(key,id)}return id}
 const ICE={iceServers:[
@@ -182,7 +205,7 @@ async function keepAwake(){try{if('wakeLock'in navigator&&!wakeLock){wakeLock=aw
 function backoff(){return Math.min(20000,900*Math.pow(1.7,Math.min(attempt,7)))+Math.random()*500}
 function sendSig(msg){try{if(dataConn&&dataConn.open){dataConn.send(msg);return true}}catch(e){}return false}
 function diagText(){
- return ['papel: '+(role==='baby'?'celular da Chloe':'iPhone do pai')+' · v2.0'+(standalone?' · app tela de início':' · navegador'),
+ return ['papel: '+(role==='baby'?'celular da Chloe':'iPhone do pai')+' · v2.1'+(standalone?' · app tela de início':' · navegador'),
  'sinalização: '+(peerOpen?'conectada':'fora')+' · canal: '+(dataConn&&dataConn.open?'aberto':'fechado'),
  'chamada: '+(pc?pc.connectionState+' / ICE '+pc.iceConnectionState+' / sinalização '+pc.signalingState:'nenhuma'),
  'último quadro: '+(lastFrameAt?Math.max(0,Math.round((Date.now()-lastFrameAt)/100)/10)+'s atrás':'nunca')+' · qualidade nível '+qualityTier,
@@ -803,7 +826,7 @@ window.addEventListener('offline',()=>{
 });
 
 /* ---------- início ---------- */
-(function init(){
+(async function init(){
  const join=new URLSearchParams(location.search).get('join');
  if(join){
   babyId=join.trim();store.set('chloeBabyId',babyId);
@@ -812,7 +835,7 @@ window.addEventListener('offline',()=>{
   status('parentStatus','Código recebido e salvo. Conectando…');
   connectToBaby();return;
  }
- const saved=store.get('chloeRole');
+ const saved=await restorePairing();
  if(saved==='baby'){showRole('baby');startBabyCamera()}
  else if(saved==='parent'&&babyId){showRole('parent');connectToBaby()}
 })();
