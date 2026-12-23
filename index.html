@@ -9,16 +9,19 @@
 :root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,sans-serif;background:#080b12;color:#f5f7fb}
 *{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(ellipse at top,#172238,#080b12 60%);padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
 main{max-width:560px;margin:auto;padding:16px 0 24px}.brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.brand small{color:#9aa8bd}
-.pill{border:1px solid #29364a;border-radius:99px;padding:7px 11px;color:#aab8cc;font-size:12px}.pill.ok{color:#75e0a4;border-color:#24583e}
+.pill{border:1px solid #29364a;border-radius:99px;padding:7px 11px;color:#aab8cc;font-size:12px;white-space:nowrap}.pill.ok{color:#75e0a4;border-color:#24583e}.pill.warn{color:#ffc46b;border-color:#6b4d1c}
 .panel{background:#111927;border:1px solid #263449;border-radius:22px;padding:16px;margin:12px 0}.panel h2{font-size:17px;margin:0 0 12px}
-.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.role{border:1px solid #33445d;background:#172337;color:white;border-radius:16px;padding:16px 10px;text-align:left;font-weight:700}.role span{display:block;color:#aab8cc;font-weight:400;font-size:12px;margin-top:6px}.hidden{display:none!important}
-.btn{border:0;border-radius:14px;padding:14px 16px;background:#3b82f6;color:white;font-weight:750;font-size:15px;width:100%;margin-top:9px}.btn.secondary{background:#26364c}.btn.green{background:#16865b}.btn:disabled{opacity:.4}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.role{border:1px solid #33445d;background:#172337;color:white;border-radius:16px;padding:16px 10px;text-align:left;font-weight:700}.role span{display:block;color:#aab8cc;font-weight:400;font-size:12px;margin-top:6px}.hidden{display:none!important}.ghost{opacity:0!important;pointer-events:none!important}
+.btn{border:0;border-radius:14px;padding:14px 16px;background:#3b82f6;color:white;font-weight:750;font-size:15px;width:100%;margin-top:9px;cursor:pointer}.btn.secondary{background:#26364c}.btn.green{background:#16865b}.btn.danger{background:#5b2630}.btn:disabled{opacity:.4}
 .videoWrap{position:relative;background:#020408;border-radius:18px;overflow:hidden;aspect-ratio:9/16;max-height:68svh;display:flex;align-items:center;justify-content:center}
 .videoWrap>video{width:100%;height:100%;object-fit:cover}.placeholder{color:#8190a6;text-align:center;padding:25px}
 .selfView{position:absolute!important;right:10px;top:10px;width:28%!important;height:auto!important;aspect-ratio:3/4;object-fit:cover;border:2px solid #fff;border-radius:14px;z-index:2;background:#111}
-.status{font-size:13px;color:#aab8cc;line-height:1.5;margin:10px 2px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}.ptt{min-height:58px;touch-action:none;background:#16865b}.cameraBtn{min-height:58px}.qrbox{display:flex;justify-content:center;background:#fff;border-radius:14px;padding:12px;margin:12px auto;min-height:164px;width:max-content;max-width:100%}.qrbox canvas,.qrbox img{max-width:100%;height:auto!important}
+.status{font-size:13px;color:#aab8cc;line-height:1.5;margin:10px 2px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}.ptt{min-height:58px;touch-action:none;background:#16865b;-webkit-user-select:none;user-select:none}.ptt.live{background:#d64545}.cameraBtn{min-height:58px}
+.qrbox{display:flex;justify-content:center;background:#fff;border-radius:14px;padding:12px;margin:12px auto;min-height:164px;width:max-content;max-width:100%}.qrbox canvas,.qrbox img{max-width:100%;height:auto!important}
 .note{font-size:12px;color:#8796ab;line-height:1.5}.foot{text-align:center;color:#66758a;font-size:11px;margin-top:18px}
 #qrReader{width:100%;overflow:hidden;border-radius:14px;margin-top:12px;background:#05080e}#qrReader video{object-fit:cover}
+.diag{font:11px/1.6 ui-monospace,Menlo,monospace;color:#8fd3a8;background:#060a12;border:1px solid #1d2c42;border-radius:12px;padding:10px 12px;margin-top:10px;white-space:pre-wrap;word-break:break-word}
+.liveDot{display:inline-block;width:8px;height:8px;border-radius:99px;background:#666;margin-right:6px;vertical-align:1px}.liveDot.on{background:#35e07f;box-shadow:0 0 8px #35e07f}.liveDot.try{background:#ffb020;box-shadow:0 0 8px #ffb020}
 
 /* Tela de chamada no iPhone */
 body.call-mode{padding:0;background:#000;overflow:hidden}
@@ -31,55 +34,61 @@ body.call-mode #videoPlaceholder{display:none}
 body.call-mode .controls{position:absolute;z-index:4;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 18px);grid-template-columns:1fr 1fr;gap:10px}
 body.call-mode .controls .btn{margin:0;min-height:52px;box-shadow:0 8px 28px #0008;backdrop-filter:blur(16px);background:#172235dd;border:1px solid #ffffff30}
 body.call-mode .controls .ptt{grid-column:1/-1;background:#16865bdd}
-body.call-mode .controls .reconnect{grid-column:1/-1;background:#9b5b22dd}
+body.call-mode .controls .ptt.live{background:#d64545dd}
+body.call-mode .controls .wide{grid-column:1/-1}
 body.call-mode #myPreview{top:calc(env(safe-area-inset-top) + 16px);right:16px;width:25%!important;max-width:116px;border-radius:16px}
-body.call-mode #parentStatus{position:absolute;z-index:4;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 150px);margin:0;padding:8px 12px;border-radius:12px;background:#080b12a8;color:#fff;text-align:center;backdrop-filter:blur(12px)}
-body.call-mode #connectArea{display:none}
-#audioHint{display:block;width:100%;margin:10px 0 0;border:1px solid #ffffff25;background:#26364c;color:#fff;border-radius:14px;padding:12px 14px;font-size:13px}body.call-mode #audioHint{position:absolute;z-index:5;top:calc(env(safe-area-inset-top) + 14px);left:14px;width:auto;max-width:68%;margin:0;background:#101827dd;backdrop-filter:blur(14px)}
+body.call-mode #parentStatus{position:absolute;z-index:4;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 218px);margin:0;padding:8px 12px;border-radius:12px;background:#080b12a8;color:#fff;text-align:center;backdrop-filter:blur(12px)}
+body.call-mode #connectArea,body.call-mode #parentTools{display:none}
+body.call-mode #diagBox{position:absolute;z-index:5;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 14px);margin:0;max-height:34svh;overflow:auto}
 @media(min-width:700px){body.call-mode #parentVideo{object-fit:contain}body.call-mode #myPreview{width:160px!important}}
-
 
 /* Tela infantil: responsável em destaque e câmera do quarto pequena */
 body.baby-call-mode{padding:0!important;margin:0;background:#000!important;overflow:hidden}
 body.baby-call-mode main{max-width:none;margin:0;padding:0;height:100svh}
 body.baby-call-mode .brand,body.baby-call-mode main>.note,body.baby-call-mode .foot{display:none!important}
 body.baby-call-mode #babyPanel{display:block!important;position:fixed;inset:0;z-index:20;margin:0;padding:0;border:0;border-radius:0;background:#000;height:100svh}
-body.baby-call-mode #babyPanel h2,body.baby-call-mode #babyStatus,body.baby-call-mode #startBaby,body.baby-call-mode #babyCodeBox,body.baby-call-mode #switchCamera{display:none!important}
+body.baby-call-mode #babyPanel h2,body.baby-call-mode #babyStatus,body.baby-call-mode #startBaby,body.baby-call-mode #babyCodeBox,body.baby-call-mode #babyTools{display:none!important}
 body.baby-call-mode #babyPanel .videoWrap{position:absolute;inset:0;margin:0!important;width:100%;height:100%;max-height:none!important;aspect-ratio:auto!important;border-radius:0}
-body.baby-call-mode #parentCamOnBaby{display:block!important;position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none!important;aspect-ratio:auto!important;object-fit:cover;border:0;border-radius:0;z-index:1;background:#000}
+body.baby-call-mode #parentCamOnBaby{opacity:1!important;display:block!important;position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none!important;aspect-ratio:auto!important;object-fit:cover;border:0;border-radius:0;z-index:1;background:#000}
 body.baby-call-mode #babyPreview{display:block!important;position:absolute!important;top:calc(env(safe-area-inset-top) + 14px);right:14px;width:25%!important;height:auto!important;aspect-ratio:3/4;max-width:112px;object-fit:cover;border:2px solid #ffffffdd;border-radius:16px;z-index:3;box-shadow:0 5px 24px #0009}
 body.baby-call-mode #rolePanel{display:none!important}
 @media(min-width:700px){body.baby-call-mode #parentCamOnBaby{object-fit:contain}}
 </style></head>
 <body><main>
-<div class="brand"><div><b>◉ MONITOR CHLOE</b><br><small>Monitor ao vivo · v0.9</small></div><div id="badge" class="pill">Não conectado</div></div>
+<div class="brand"><div><b>◉ MONITOR CHLOE</b><br><small>Monitor ao vivo · v1.0</small></div><div id="badge" class="pill">Não conectado</div></div>
 <div id="rolePanel" class="panel"><h2>Qual aparelho é este?</h2><div class="roles">
 <button class="role" id="babyRole">📷 Celular da Chloe<span>Fica no quarto, apontado para ela.</span></button>
-<button class="role" id="parentRole">♥ Seu iPhone<span>Escaneia o QR e acompanha.</span></button>
+<button class="role" id="parentRole">♥ Seu iPhone<span>Escaneia o QR uma vez e acompanha.</span></button>
 </div></div>
 
 <section id="babyPanel" class="panel hidden">
 <h2>Câmera do quarto</h2>
 <div class="videoWrap" style="aspect-ratio:3/4;max-height:62svh">
 <video id="babyPreview" autoplay muted playsinline></video>
-<video id="parentCamOnBaby" class="selfView hidden" autoplay muted playsinline></video>
+<video id="parentCamOnBaby" class="selfView ghost" autoplay muted playsinline></video>
 </div>
 <div id="babyStatus" class="status">Ligue a câmera para gerar o QR Code.</div>
 <button id="startBaby" class="btn">Ligar câmera e mostrar QR Code</button>
 <div id="babyCodeBox" class="hidden">
 <div id="babyQr" class="qrbox"></div>
-<p class="note">No iPhone, toque em “Ler QR Code” e aponte para este código.</p>
+<p class="note">No iPhone, toque em “Ler QR Code” e aponte para este código. <b>Este código é permanente</b> neste aparelho: leu uma vez, não precisa ler de novo. Não compartilhe a foto dele — quem tiver o código consegue ver a câmera.</p>
 <input id="babyCode" readonly style="width:100%;background:#09111d;color:#fff;border:1px solid #34445a;border-radius:12px;padding:10px">
 </div>
+<div id="babyTools">
 <button id="switchCamera" class="btn secondary" disabled>🔄 Trocar câmera frontal/traseira</button>
+<button id="rotateCode" class="btn danger">♻️ Gerar código novo (invalida o QR antigo)</button>
+<button id="babyDiagBtn" class="btn secondary">🩺 Diagnóstico</button>
+<div id="babyDiag" class="diag hidden"></div>
+</div>
 </section>
 
 <section id="parentPanel" class="panel hidden">
 <div id="connectArea">
 <h2>Conectar ao quarto</h2>
+<button id="resumeBtn" class="btn green hidden">▶ Continuar vendo a Chloe (sem QR)</button>
 <button id="scanQr" class="btn">▦ Ler QR Code do celular do quarto</button>
 <div id="qrReader" class="hidden"></div>
-<p class="note" id="scanHint">Aponte a câmera do iPhone para o QR Code exibido no celular do quarto.</p>
+<p class="note" id="scanHint">Aponte a câmera do iPhone para o QR Code exibido no celular do quarto. Só precisa fazer isso uma vez.</p>
 </div>
 <div class="videoWrap" id="parentVideoWrap" style="margin-top:12px">
 <div class="placeholder" id="videoPlaceholder">A imagem da câmera do quarto aparecerá aqui.</div>
@@ -87,166 +96,586 @@ body.baby-call-mode #rolePanel{display:none!important}
 <video id="myPreview" class="selfView hidden" autoplay muted playsinline></video>
 </div>
 <div class="controls">
+<button id="audioBtn" class="btn secondary cameraBtn" disabled>🔊 Ouvir o quarto</button>
+<button id="pipBtn" class="btn secondary cameraBtn" disabled>🪟 Janelinha (PiP)</button>
 <button id="myCamera" class="btn secondary cameraBtn" disabled>📷 Minha câmera</button>
-<button id="reconnectButton" class="btn secondary cameraBtn reconnect hidden">↻ Reconectar câmera</button>
+<button id="diagBtn" class="btn secondary cameraBtn">🩺 Diagnóstico</button>
 <button id="talk" class="btn ptt" disabled>🎙 Segure para falar</button>
-
 </div>
 <p class="status" id="parentStatus">Escaneie o QR Code para conectar.</p>
-<button id="audioHint" class="hidden" type="button">🔊 Ouvir áudio do quarto</button>
+<div id="diagBox" class="diag hidden"></div>
+<div id="parentTools">
+<label class="note" style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="mixSpotify" checked> Misturar o áudio do quarto com o Spotify (sem pausar a música)</label>
+<button id="forceReconnect" class="btn secondary">↻ Forçar reconexão agora</button>
+<button id="forgetBtn" class="btn danger">Esquecer este pareamento</button>
+</div>
 </section>
-<p class="note">Mantenha os dois aparelhos com a página aberta e o Samsung ligado à energia. Faça testes supervisionados; este aplicativo não substitui a supervisão presencial.</p>
+<p class="note">Mantenha o celular do quarto com a página aberta e ligado à energia. No iPhone, use a janelinha (PiP) para continuar vendo enquanto usa outros apps. Faça testes supervisionados; este aplicativo não substitui a supervisão presencial.</p>
 <div class="foot">Monitor Chloe · transmissão ao vivo, sem gravação nesta página.</div>
 </main>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>
+'use strict';
+/* Monitor Chloe v1.0
+   Mudanças estruturais em relação à v0.9:
+   1) Pareamento permanente: os dois aparelhos têm código fixo salvo.
+      QR lido uma vez; se qualquer lado reiniciar, volta pro mesmo código.
+   2) Reconexão infinita com espera crescente (1s→30s), nunca desiste.
+   3) Vigia de imagem: se os quadros param de chegar por 7s, reconecta
+      sozinho — mesmo que a conexão "pareça" viva.
+   4) Uma única chamada de vídeo nos dois sentidos (antes eram 3 conexões
+      separadas: vídeo, câmera do pai e falar). Falar/câmera só ligam e
+      desligam a trilha dentro da mesma chamada, sem renegociar.
+   5) Áudio do quarto mistura com o Spotify (audioSession 'ambient');
+      padrão é mudo, ouvir é um toque.
+   6) PiP de verdade no iPhone (webkitSetPresentationMode + padrão).
+   7) Ao cair, mantém o último quadro na tela com aviso, sem apagar tudo.
+*/
 const $=id=>document.getElementById(id);
-let role='',peer=null,media=null,babyId='',parentId='',babyConn=null,videoCall=null,parentCameraCall=null;
-let parentReconnectTimer=null,parentReconnectAttempts=0,ignoreParentCloseUntil=0;
-let remoteStream=null,parentCameraStream=null,micStream=null,babyAudio=null,scanner=null,remoteAudioEnabled=false,cameraFacing='environment',myCameraOn=false,connecting=false,talkPressed=false,reconnectingParent=false,wasHidden=false;
-function status(id,msg){$(id).textContent=msg}
-function badge(msg,ok=false){$('badge').textContent=msg;$('badge').className='pill'+(ok?' ok':'')}
-function showRole(r){role=r;$('rolePanel').classList.add('hidden');$(r==='baby'?'babyPanel':'parentPanel').classList.remove('hidden');badge(r==='baby'?'Câmera do quarto':'Monitor');if(r==='parent'){const saved=localStorage.getItem('chloeBabyId');$('reconnectButton').classList.toggle('hidden',!saved);}}
-$('babyRole').onclick=()=>showRole('baby');$('parentRole').onclick=()=>showRole('parent');
-async function keepAwake(){try{if('wakeLock'in navigator)await navigator.wakeLock.request('screen')}catch(e){}}
-document.addEventListener('visibilitychange',()=>{
- if(document.visibilityState==='hidden'){wasHidden=true;return;}
- if(role==='baby'&&media)keepAwake();
- if(role==='parent'&&wasHidden&&babyId){wasHidden=false;scheduleParentReconnect(1800);}
-});
-window.addEventListener('pageshow',()=>{if(role==='parent'&&babyId&&wasHidden){wasHidden=false;scheduleParentReconnect(1800);}});
-function parentVideoHealthy(){return !!(babyConn&&babyConn.open&&remoteStream&&remoteStream.active&&remoteStream.getVideoTracks().some(t=>t.readyState==='live'));}
-function scheduleParentReconnect(delay=2500){if(role!=='parent'||!babyId||parentReconnectTimer||reconnectingParent)return;parentReconnectTimer=setTimeout(()=>{parentReconnectTimer=null;if(document.visibilityState!=='visible'||parentVideoHealthy())return;if(parentReconnectAttempts>=2){$('reconnectButton').classList.remove('hidden');status('parentStatus','A conexão não voltou automaticamente. Toque em Reconectar câmera para tentar novamente.');return;}parentReconnectAttempts++;reconnectParent(false);},delay);}
-function makePeer(){return new Promise((resolve,reject)=>{peer=new Peer(undefined,{debug:1});let done=false;const timer=setTimeout(()=>{if(!done){done=true;reject(Error('O servidor demorou para responder.'))}},18000);peer.on('open',id=>{if(!done){done=true;clearTimeout(timer);resolve(id)}});peer.on('error',e=>{status(role==='baby'?'babyStatus':'parentStatus','Erro de conexão: '+(e.type||e.message));if(!done){done=true;clearTimeout(timer);reject(e)}});peer.on('disconnected',()=>{badge('Reconectando…');try{peer.reconnect()}catch(e){}});peer.on('call',handleIncomingCall)})}
-function handleIncomingCall(call){
- const type=call.metadata&&call.metadata.type;
- if(type==='talk'){
-  call.answer();
-  call.on('stream',stream=>{if(!babyAudio){babyAudio=document.createElement('audio');babyAudio.autoplay=true;document.body.appendChild(babyAudio)}babyAudio.srcObject=stream;babyAudio.play().catch(()=>{});status('babyStatus','O responsável está falando com você.')});
-  call.on('close',()=>{if(babyAudio)babyAudio.srcObject=null;status('babyStatus','Câmera ligada. Aguardando.')});
- }else if(type==='parent-camera'){
-  call.answer();
-  call.on('stream',stream=>{$('parentCamOnBaby').srcObject=stream;$('parentCamOnBaby').classList.remove('hidden');$('babyPreview').classList.remove('hidden');$('parentCamOnBaby').play().catch(()=>{});document.body.classList.add('baby-call-mode');status('babyStatus','Chamada com o responsável.')});
-  call.on('close',()=>{$('parentCamOnBaby').srcObject=null;$('parentCamOnBaby').classList.add('hidden');document.body.classList.remove('baby-call-mode');status('babyStatus','Câmera do quarto ligada.')});
- }else if(type==='baby-video'){call.answer();call.on('stream',stream=>{remoteStream=stream;stream.getTracks().forEach(track=>track.addEventListener('ended',()=>{if(role==='parent'&&!reconnectingParent&&document.visibilityState==='visible')scheduleParentReconnect(3000)}));if(call.peerConnection){call.peerConnection.addEventListener('connectionstatechange',()=>{const st=call.peerConnection.connectionState;if((st==='failed'||st==='disconnected')&&role==='parent'&&!reconnectingParent&&document.visibilityState==='visible')scheduleParentReconnect(3500)});} $('parentVideo').srcObject=stream;remoteAudioEnabled=false;$('parentVideo').muted=true;$('parentVideo').volume=1;$('parentVideo').classList.remove('hidden');$('videoPlaceholder').classList.add('hidden');$('myCamera').disabled=false;$('talk').disabled=false;$('reconnectButton').classList.add('hidden');document.body.classList.add('call-mode');videoCall=call;$('audioHint').textContent='🔊 Ouvir áudio do quarto';$('audioHint').classList.remove('hidden');$('parentVideo').play().catch(()=>{});parentReconnectAttempts=0;status('parentStatus','Ao vivo · sua música continua tocando. Toque em “Ouvir áudio” se quiser escutar o quarto.');badge('Ao vivo',true)});call.on('close',()=>{remoteStream=null;$('parentVideo').srcObject=null;$('parentVideo').classList.add('hidden');document.body.classList.remove('call-mode');$('videoPlaceholder').classList.remove('hidden');if(!reconnectingParent&&Date.now()>ignoreParentCloseUntil){$('reconnectButton').classList.remove('hidden');status('parentStatus','Vídeo interrompido. Verificando conexão…');if(role==='parent'&&document.visibilityState==='visible')scheduleParentReconnect(2500);}});}else call.answer();
-}
-$('startBaby').onclick=async()=>{
- try{
-  $('startBaby').disabled=true;status('babyStatus','Abrindo câmera…');await keepAwake();
-  cameraFacing='environment';
-  media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:cameraFacing},width:{ideal:1280},height:{ideal:720}},audio:true});
-  $('babyPreview').srcObject=media;await $('babyPreview').play().catch(()=>{});
-  babyId=await makePeer();
-  $('babyCode').value=babyId;$('babyCodeBox').classList.remove('hidden');
-  $('babyQr').innerHTML='';
-  const joinUrl=location.href.split('?')[0]+'?join='+encodeURIComponent(babyId);
-  new QRCode($('babyQr'),{text:joinUrl,width:190,height:190,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
-  $('switchCamera').disabled=false;
-  status('babyStatus','Pronto. Abra o leitor no iPhone e escaneie o QR Code.');badge('Quarto pronto',true);
-  peer.on('connection',conn=>{
-   babyConn=conn;conn.on('open',()=>status('babyStatus','iPhone conectado. Iniciando vídeo…'));
-   conn.on('data',msg=>{if(msg&&msg.type==='watch'){parentId=msg.parentId;sendBabyVideo()}});
-   conn.on('close',()=>{babyConn=null;status('babyStatus','iPhone desconectado.')});
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+function randHex(n){const a=new Uint8Array(n);crypto.getRandomValues(a);return[...a].map(b=>b.toString(16).padStart(2,'0')).join('')}
+function fixedId(key,prefix,bytes){let id=store.get(key);if(!id||!/^[A-Za-z0-9_-]+$/.test(id)){id=prefix+randHex(bytes);store.set(key,id)}return id}
+const ICE={iceServers:[
+ {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},
+ {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}
+],iceCandidatePoolSize:4};
+let role='',peer=null,peerOpen=false,media=null;
+let babyId=store.get('chloeBabyId')||'',parentId=fixedId('chloeParentId','pai-',12);
+let dataConn=null,videoCall=null,scanner=null;
+let attempt=0,reconnectTimer=null,connecting=false,connectGen=0,everLive=false;
+let lastFrameAt=0,lastPongAt=0,lastError='',pipOn=false,listenOn=false;
+let myCameraOn=false,myCamStream=null,micStream=null,talkPressed=false;
+let cameraFacing='environment',wakeLock=null,diagOn=false,lastStats=null,babyParentCamOn=false;
+const t0=Date.now();
+function logDiag(){const el=role==='baby'?$('babyDiag'):$('diagBox');if(!el||el.classList.contains('hidden'))return;
+ const pc=videoCall&&videoCall.peerConnection;
+ el.textContent=[
+  'papel: '+(role==='baby'?'celular da Chloe':'iPhone do responsável')+' · v1.0',
+  'sinalização: '+(peerOpen?'conectada':'fora')+' · meu código: '+(role==='baby'?babyId:parentId),
+  'canal de dados: '+(dataConn&&dataConn.open?'aberto':'fechado'),
+  'chamada: '+(pc?pc.connectionState+' / ICE '+pc.iceConnectionState:'nenhuma'),
+  'último quadro: '+(lastFrameAt?Math.max(0,Math.round((Date.now()-lastFrameAt)/100)/10)+'s atrás':'nunca'),
+  'tentativas de reconexão: '+attempt+' · PiP: '+(pipOn?'ligado':'desligado'),
+  lastStats?('rede: '+lastStats):'rede: —',
+  lastError?('último erro: '+lastError):'sem erros registrados'
+ ].join('\n');}
+setInterval(logDiag,1000);
+function status(id,msg){$(id).innerHTML=msg}
+function badge(msg,kind){$('badge').textContent=msg;$('badge').className='pill'+(kind?' '+kind:'')}
+function setAudioSession(){try{if('audioSession'in navigator)navigator.audioSession.type=($('mixSpotify')&&$('mixSpotify').checked)?'ambient':'playback'}catch(e){}}
+setAudioSession();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+async function keepAwake(){try{if('wakeLock'in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null;if(role==='baby'&&media&&document.visibilityState==='visible')setTimeout(keepAwake,800)})}}catch(e){}}
+function backoff(){return Math.min(30000,1000*Math.pow(2,Math.min(attempt,5)))+Math.random()*600}
+function capBitrate(pc,kbps){try{pc.getSenders().forEach(s=>{if(s.track&&s.track.kind==='video'){const p=s.getParameters();p.encodings=(p.encodings&&p.encodings.length)?p.encodings:[{}];p.encodings[0].maxBitrate=kbps*1000;p.encodings[0].maxFramerate=24;s.setParameters(p).catch(()=>{})}})}catch(e){}}
+
+/* ---------- sinalização (PeerJS) com código fixo ---------- */
+function ensurePeer(myId){
+ return new Promise((resolve,reject)=>{
+  if(peer&&peerOpen&&!peer.destroyed)return resolve(myId);
+  if(peer&&!peer.destroyed&&peer.id===myId){
+   const to=setTimeout(()=>reject(Error('sinalização demorou')),12000);
+   peer.once('open',id=>{clearTimeout(to);resolve(id)});
+   peer.once('error',e=>{clearTimeout(to);reject(e)});
+   try{peer.reconnect()}catch(e){}
+   return;
+  }
+  if(peer){try{peer.destroy()}catch(e){}peer=null;peerOpen=false}
+  const p=new Peer(myId,{debug:1,config:ICE});peer=p;
+  const to=setTimeout(()=>{if(peer===p&&!peerOpen)reject(Error('servidor de sinalização demorou'))},15000);
+  p.on('open',id=>{if(peer!==p)return;peerOpen=true;clearTimeout(to);resolve(id)});
+  p.on('disconnected',()=>{if(peer!==p)return;peerOpen=false;badge('Reconectando…','warn');
+   /* tenta retomar o mesmo código; se não der, o ciclo de reconexão recria */
+   setTimeout(()=>{if(peer===p&&!peerOpen){try{p.reconnect()}catch(e){}}},1200);
+   if(role==='parent')scheduleReconnect(2500);});
+  p.on('close',()=>{if(peer===p){peerOpen=false;if(role==='parent')scheduleReconnect(1500);if(role==='baby')scheduleBabyPeer(2000)}});
+  p.on('error',e=>{
+   if(peer!==p)return;
+   lastError=(e.type||'')+' '+(e.message||'');
+   if(e.type==='unavailable-id'){
+    /* código ainda preso numa sessão antiga: espera liberar e tenta de novo */
+    peerOpen=false;clearTimeout(to);
+    status(role==='baby'?'babyStatus':'parentStatus','Código ainda ocupado pela sessão anterior, aguardando liberar…');
+    setTimeout(()=>{if(peer===p){try{p.destroy()}catch(err){}peer=null}
+     if(role==='baby')startBabyPeer();else scheduleReconnect(3000)},4000);
+    reject(e);return;
+   }
+   if(e.type==='peer-unavailable'){ /* outro lado ainda não entrou: ciclo continua */
+    if(role==='parent')scheduleReconnect(backoff());return;
+   }
+   if(!peerOpen){clearTimeout(to);reject(e)}
+   if(role==='parent'&&(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed'))scheduleReconnect(backoff());
   });
- }catch(e){status('babyStatus','Não foi possível iniciar: '+(e.message||e));$('startBaby').disabled=false}
-};
-async function connectToBaby(code){
- if(connecting)return;connecting=true;
- try{
-  const id=String(code||'').trim();if(!id)throw Error('QR Code sem código de conexão.');babyId=id;try{localStorage.setItem('chloeBabyId',id)}catch(e){}
-  $('scanQr').disabled=true;status('parentStatus','Conectando ao celular do quarto…');
-  if(!peer)parentId=await makePeer();
-  if(babyConn&&babyConn.open){try{babyConn.close()}catch(e){}}const conn=peer.connect(id,{reliable:true});babyConn=conn;let opened=false;
-  const timer=setTimeout(()=>{if(!opened)status('parentStatus','Não respondeu. Confira se a câmera do quarto continua aberta.')},15000);
-  conn.on('open',()=>{
-   opened=true;clearTimeout(timer);conn.send({type:'watch',parentId:parentId});
-   if(myCameraOn&&parentCameraStream&&parentCameraStream.getVideoTracks().some(t=>t.readyState==='live')){parentCameraCall=peer.call(id,parentCameraStream,{metadata:{type:'parent-camera'}});}
-   else if(myCameraOn){myCameraOn=false;parentCameraStream=null;$('myCamera').textContent='📷 Minha câmera';}
-   status('parentStatus','Conectado. Recebendo imagem…');badge('Conectando vídeo');
-   $('connectArea').classList.add('hidden');
-  });
-  conn.on('error',e=>status('parentStatus','Falha no pareamento: '+e.message));
-  conn.on('close',()=>{if(babyConn===conn)babyConn=null;if(!reconnectingParent&&Date.now()>ignoreParentCloseUntil&&role==='parent'&&document.visibilityState==='visible'){status('parentStatus','Conexão perdida. Verificando sinal…');$('reconnectButton').classList.remove('hidden');scheduleParentReconnect(2500)}badge('Desconectado')});
-  
- }catch(e){status('parentStatus','Não conectou: '+(e.message||e));$('scanQr').disabled=false;$('reconnectButton').classList.remove('hidden')}
- finally{connecting=false}
+  p.on('connection',conn=>{if(role==='baby')onParentData(conn)});
+  p.on('call',call=>{if(role==='parent')onBabyCall(call);else{try{call.close()}catch(e){}}});
+ });
 }
-async function reconnectParent(force=false){
- if(role!=='parent'||!babyId||reconnectingParent||document.visibilityState!=='visible')return;
- if(!force&&parentVideoHealthy())return;
- if(parentReconnectTimer){clearTimeout(parentReconnectTimer);parentReconnectTimer=null;}
- reconnectingParent=true;ignoreParentCloseUntil=Date.now()+10000;$('reconnectButton').disabled=true;$('reconnectButton').textContent='Reconectando…';
- status('parentStatus','Restabelecendo vídeo com o quarto…');
+
+/* ---------- trilhas de reserva do responsável ----------
+   A chamada é uma só, nos dois sentidos. O iPhone responde com uma
+   imagem preta e silêncio; ligar câmera/falar troca a trilha dentro
+   da mesma chamada, sem renegociar nem derrubar o vídeo da Chloe. */
+let placeholderStream=null,placeholderVideo=null,placeholderAudio=null,audioCtx=null;
+function makePlaceholders(){
+ if(placeholderStream)return placeholderStream;
+ const c=document.createElement('canvas');c.width=16;c.height=16;
+ const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,16,16);
+ placeholderVideo=c.captureStream(1).getVideoTracks()[0];
  try{
-  if(peer){try{peer.destroy()}catch(e){}peer=null;}
-  babyConn=null;videoCall=null;remoteStream=null;
-  $('parentVideo').srcObject=null;$('parentVideo').classList.add('hidden');$('videoPlaceholder').classList.remove('hidden');
-  document.body.classList.remove('call-mode');
-  parentId=await makePeer();
-  await connectToBaby(babyId);
- }catch(e){
-  status('parentStatus','Não foi possível reconectar: '+(e.message||e));
-  $('reconnectButton').classList.remove('hidden');
- }finally{
-  reconnectingParent=false;$('reconnectButton').disabled=false;$('reconnectButton').textContent='↻ Reconectar câmera';
-  if(parentVideoHealthy()){parentReconnectAttempts=0;$('reconnectButton').classList.add('hidden');}else{$('reconnectButton').classList.remove('hidden');}
+  audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  const dst=audioCtx.createMediaStreamDestination();
+  const osc=audioCtx.createOscillator();const gain=audioCtx.createGain();gain.gain.value=0;
+  osc.connect(gain);gain.connect(dst);osc.start();
+  placeholderAudio=dst.stream.getAudioTracks()[0];
+ }catch(e){placeholderAudio=null}
+ placeholderStream=new MediaStream([placeholderVideo,...(placeholderAudio?[placeholderAudio]:[])]);
+ return placeholderStream;
+}
+function parentSendStream(){
+ const tracks=[];
+ tracks.push(myCameraOn&&myCamStream?myCamStream.getVideoTracks()[0]:placeholderVideo);
+ tracks.push(micStream?micStream.getAudioTracks()[0]:placeholderAudio);
+ return new MediaStream(tracks.filter(Boolean));
+}
+async function swapSenderTrack(kind,track){
+ const pc=videoCall&&videoCall.peerConnection;if(!pc)return;
+ const sender=pc.getSenders().find(s=>s.track&&s.track.kind===kind)||pc.getSenders()[kind==='video'?0:1];
+ if(sender)try{await sender.replaceTrack(track)}catch(e){lastError='replaceTrack '+kind+': '+e.message}
+}
+function sendData(msg){try{if(dataConn&&dataConn.open)dataConn.send(msg)}catch(e){}}
+
+/* ---------- responsável (iPhone) ---------- */
+function showRole(r){
+ role=r;store.set('chloeRole',r);
+ $('rolePanel').classList.add('hidden');
+ $(r==='baby'?'babyPanel':'parentPanel').classList.remove('hidden');
+ badge(r==='baby'?'Câmera do quarto':'Monitor');
+ if(r==='parent'){
+  $('resumeBtn').classList.toggle('hidden',!babyId);
+  if(babyId)status('parentStatus','Pareamento salvo. Toque em “Continuar vendo a Chloe” — sem ler QR de novo.');
  }
 }
-$('reconnectButton').onclick=()=>{parentReconnectAttempts=0;reconnectParent(true)};
+$('babyRole').onclick=()=>showRole('baby');
+$('parentRole').onclick=()=>showRole('parent');
+
+function scheduleReconnect(delay){
+ if(role!=='parent'||!babyId||reconnectTimer||connecting)return;
+ reconnectTimer=setTimeout(()=>{reconnectTimer=null;connectToBaby()},delay==null?backoff():delay);
+}
+async function connectToBaby(){
+ if(role!=='parent'||!babyId||connecting)return;
+ connecting=true;const gen=++connectGen;
+ const live=()=>gen===connectGen&&role==='parent';
+ try{
+  setAudioSession();makePlaceholders();
+  if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+  status('parentStatus',everLive?('<span class="liveDot try"></span>Reconectando ao quarto… tentativa '+(attempt+1)):'Conectando ao celular do quarto…');
+  badge(everLive?'Reconectando…':'Conectando','warn');
+  await ensurePeer(parentId);if(!live())return;
+  if(dataConn){try{dataConn.close()}catch(e){}dataConn=null}
+  const conn=peer.connect(babyId,{reliable:true,serialization:'json'});dataConn=conn;
+  await new Promise((resolve,reject)=>{
+   const to=setTimeout(()=>reject(Error('o celular do quarto não respondeu')),12000);
+   conn.on('open',()=>{clearTimeout(to);resolve()});
+   conn.on('error',e=>{clearTimeout(to);reject(e)});
+  });
+  if(!live())return;
+  lastPongAt=Date.now();
+  conn.on('data',msg=>{if(msg&&msg.type==='pong')lastPongAt=Date.now()});
+  conn.on('close',()=>{if(dataConn===conn){dataConn=null;if(live())scheduleReconnect(1200)}});
+  conn.send({type:'watch',parentId});
+  status('parentStatus','Conectado. Recebendo imagem…');
+  /* espera a chamada de vídeo chegar; se não chegar, tenta de novo */
+  const got=await waitForVideo(gen,14000);
+  if(!live())return;
+  if(!got)throw Error('vídeo não chegou');
+ }catch(e){
+  if(!live())return;
+  lastError=e.message||String(e);attempt++;
+  status('parentStatus','<span class="liveDot try"></span>Sem conexão agora ('+lastError+'). Tentando de novo sozinho em '+Math.round(backoff()/1000)+'s — não precisa fazer nada.'+(attempt>=4?' Se o celular do quarto atualizou pra v1.0, leia o QR dele mais uma vez (o código virou permanente).':''));
+  badge('Reconectando…','warn');
+  scheduleReconnect(backoff());
+ }finally{connecting=false}
+}
+let videoWaiter=null;
+function waitForVideo(gen,ms){
+ return new Promise(resolve=>{
+  if(lastFrameAt&&Date.now()-lastFrameAt<3000&&videoCall)return resolve(true);
+  const to=setTimeout(()=>{videoWaiter=null;resolve(false)},ms);
+  videoWaiter=()=>{clearTimeout(to);videoWaiter=null;resolve(gen===connectGen)};
+ });
+}
+function onBabyCall(call){
+ makePlaceholders();
+ try{call.answer(parentSendStream())}catch(e){lastError='answer: '+e.message}
+ const old=videoCall;videoCall=call;
+ if(old&&old!==call){try{old.close()}catch(e){}}
+ call.on('stream',stream=>{
+  if(videoCall!==call)return;
+  const v=$('parentVideo');
+  v.srcObject=stream;v.muted=!listenOn;v.volume=1;
+  v.classList.remove('hidden');$('videoPlaceholder').classList.add('hidden');
+  document.body.classList.add('call-mode');
+  $('audioBtn').disabled=false;$('pipBtn').disabled=false;$('myCamera').disabled=false;$('talk').disabled=false;
+  $('connectArea').classList.add('hidden');
+  v.play().catch(()=>{});keepAwake();
+  lastFrameAt=Date.now();everLive=true;attempt=0;
+  if(videoWaiter)videoWaiter();
+  status('parentStatus','<span class="liveDot on"></span>Ao vivo · '+(listenOn?'ouvindo o quarto.':'mudo, sua música continua. Toque em “Ouvir o quarto” pra escutar.'));
+  badge('Ao vivo','ok');
+  watchFrames(v);
+  if(call.peerConnection){
+   capBitrate(call.peerConnection,900);
+   call.peerConnection.addEventListener('connectionstatechange',()=>{
+    const st=call.peerConnection.connectionState;
+    if((st==='failed'||st==='disconnected'||st==='closed')&&videoCall===call){
+     status('parentStatus','<span class="liveDot try"></span>Sinal caiu, reconectando sozinho…');
+     badge('Reconectando…','warn');scheduleReconnect(st==='failed'?600:3500);
+    }
+   });
+  }
+  stream.getVideoTracks().forEach(t=>t.addEventListener('ended',()=>{if(videoCall===call)scheduleReconnect(800)}));
+ });
+ call.on('close',()=>{if(videoCall===call){videoCall=null;scheduleReconnect(1000)}});
+ call.on('error',e=>{lastError='chamada: '+(e.message||e.type||e);if(videoCall===call)scheduleReconnect(1500)});
+}
+function watchFrames(v){
+ if(v._watching)return;v._watching=true;
+ if('requestVideoFrameCallback'in v){
+  const tick=()=>{lastFrameAt=Date.now();if(v.srcObject)v.requestVideoFrameCallback(tick);else v._watching=false};
+  v.requestVideoFrameCallback(tick);
+ }
+}
+/* vigia: quadro parado por 7s = reconecta, mesmo com conexão "viva" */
+setInterval(()=>{
+ if(role!=='parent'||!babyId||connecting)return;
+ const active=document.visibilityState==='visible'||pipOn;
+ if(!active)return;
+ const frameAge=lastFrameAt?Date.now()-lastFrameAt:Infinity;
+ if(everLive&&frameAge>7000){attempt++;connectToBaby();return}
+ if(!everLive&&!dataConn&&!reconnectTimer)scheduleReconnect(1000);
+},2000);
+/* batimento no canal de dados */
+setInterval(()=>{
+ if(role==='parent'&&dataConn&&dataConn.open)sendData({type:'ping',t:Date.now()});
+ if(role==='baby'&&dataConn&&dataConn.open&&Date.now()-lastPongAt>20000){
+  status('babyStatus','iPhone sem responder há um tempo. Câmera continua ligada, aguardando ele voltar…');
+ }
+},3000);
+/* estatísticas pra diagnóstico */
+setInterval(async()=>{
+ const pc=videoCall&&videoCall.peerConnection;if(!pc)return;
+ try{const stats=await pc.getStats();let kbps=null,rtt=null,frames=null;
+  stats.forEach(r=>{
+   if(r.type==='inbound-rtp'&&r.kind==='video'){frames=r.framesDecoded;
+    if(window._lastBytes!=null&&r.bytesReceived>=window._lastBytes)kbps=Math.round((r.bytesReceived-window._lastBytes)*8/2000);
+    window._lastBytes=r.bytesReceived}
+   if(r.type==='candidate-pair'&&r.state==='succeeded'&&r.currentRoundTripTime!=null)rtt=Math.round(r.currentRoundTripTime*1000);
+  });
+  lastStats=(kbps!=null?kbps+' kbps':'—')+(rtt!=null?' · ping '+rtt+'ms':'')+(frames!=null?' · '+frames+' quadros':'');
+ }catch(e){}
+},2000);
+
+/* ouvir o quarto sem matar o Spotify */
+$('mixSpotify').onchange=()=>{setAudioSession();status('parentStatus',$('mixSpotify').checked?'Áudio do quarto vai misturar com sua música.':'Áudio do quarto vai tocar sozinho (pode pausar o Spotify).')};
+$('audioBtn').onclick=()=>{
+ listenOn=!listenOn;setAudioSession();if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+ const v=$('parentVideo');v.muted=!listenOn;
+ if(listenOn){
+  v.play().then(()=>{
+   $('audioBtn').textContent='🔇 Silenciar o quarto';
+   status('parentStatus','<span class="liveDot on"></span>Ouvindo o quarto'+($('mixSpotify').checked?' junto com sua música. Se não ouvir nada, confira a chavinha de silencioso do iPhone.':'.'));
+  }).catch(()=>{listenOn=false;v.muted=true;$('audioBtn').textContent='🔊 Ouvir o quarto';status('parentStatus','Toque de novo pra liberar o áudio.')});
+ }else{
+  $('audioBtn').textContent='🔊 Ouvir o quarto';
+  status('parentStatus','<span class="liveDot on"></span>Áudio do quarto silenciado. Sua música segue tocando.');
+ }
+};
+/* janelinha flutuante (PiP) — no iPhone é o webkitSetPresentationMode,
+   chamado direto no toque, sem esperar nada antes */
+function pipSupported(v){return !!v&&((document.pictureInPictureEnabled&&v.requestPictureInPicture)||(typeof v.webkitSupportsPresentationMode==='function'&&v.webkitSupportsPresentationMode('picture-in-picture')))}
+$('pipBtn').onclick=()=>{
+ const v=$('parentVideo');
+ if(!v.srcObject){status('parentStatus','Conecte primeiro, depois a janelinha abre.');return}
+ try{
+  if(pipOn){
+   if(document.pictureInPictureElement)document.exitPictureInPicture().catch(()=>{});
+   else if(v.webkitSetPresentationMode)v.webkitSetPresentationMode('inline');
+   return;
+  }
+  v.play().catch(()=>{});
+  if(typeof v.webkitSetPresentationMode==='function'&&v.webkitSupportsPresentationMode&&v.webkitSupportsPresentationMode('picture-in-picture')){
+   v.webkitSetPresentationMode('picture-in-picture');
+  }else if(document.pictureInPictureEnabled&&v.requestPictureInPicture){
+   v.requestPictureInPicture().catch(e=>{lastError='PiP: '+e.message;status('parentStatus','O iPhone não deixou abrir a janelinha agora. Toque no vídeo e tente de novo.')});
+  }else{
+   status('parentStatus','Este navegador não oferece janelinha pra vídeo ao vivo. Abra no Safari do iPhone.');
+  }
+ }catch(e){lastError='PiP: '+e.message}
+};
+function onPipChange(){
+ const v=$('parentVideo');
+ pipOn=document.pictureInPictureElement===v||v.webkitPresentationMode==='picture-in-picture';
+ $('pipBtn').textContent=pipOn?'🪟 Fechar janelinha':'🪟 Janelinha (PiP)';
+ if(pipOn)status('parentStatus','<span class="liveDot on"></span>Janelinha aberta: pode usar outros apps que ela continua por cima.');
+}
+document.addEventListener('enterpictureinpicture',onPipChange,true);
+document.addEventListener('leavepictureinpicture',onPipChange,true);
+$('parentVideo').addEventListener('webkitpresentationmodechanged',onPipChange);
+try{if('mediaSession'in navigator&&navigator.mediaSession.setActionHandler)navigator.mediaSession.setActionHandler('enterpictureinpicture',()=>$('pipBtn').click())}catch(e){}
+
+/* minha câmera: troca a trilha dentro da mesma chamada */
+$('myCamera').onclick=async()=>{
+ if(myCameraOn){
+  myCameraOn=false;
+  if(myCamStream){myCamStream.getTracks().forEach(t=>t.stop());myCamStream=null}
+  $('myPreview').srcObject=null;$('myPreview').classList.add('hidden');
+  await swapSenderTrack('video',placeholderVideo);
+  sendData({type:'parent-camera',on:false});
+  $('myCamera').textContent='📷 Minha câmera';
+  status('parentStatus','Sua câmera desligou. Você continua vendo o quarto.');
+  return;
+ }
+ try{
+  myCamStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'user'},width:{ideal:640},height:{ideal:480},frameRate:{ideal:24}},audio:false});
+  myCameraOn=true;
+  $('myPreview').srcObject=myCamStream;$('myPreview').classList.remove('hidden');
+  $('myPreview').play().catch(()=>{});
+  await swapSenderTrack('video',myCamStream.getVideoTracks()[0]);
+  sendData({type:'parent-camera',on:true});
+  $('myCamera').textContent='⏹ Desligar minha câmera';
+  status('parentStatus','Sua câmera está ligada. A Chloe pode ver você.');
+ }catch(e){lastError='minha câmera: '+e.message;status('parentStatus','Não foi possível ligar sua câmera: '+e.message)}
+};
+/* segure pra falar: microfone só existe enquanto segura,
+   então o Spotify só pausa nesse instante (limite do iPhone) */
+async function startTalk(){
+ if(micStream||!talkPressed)return;
+ try{
+  setAudioSession();
+  micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  if(!talkPressed){micStream.getTracks().forEach(t=>t.stop());micStream=null;return}
+  await swapSenderTrack('audio',micStream.getAudioTracks()[0]);
+  sendData({type:'talking',on:true});
+  $('talk').classList.add('live');$('talk').textContent='🎙 Falando… solte pra parar';
+ }catch(e){lastError='microfone: '+e.message;status('parentStatus','Não foi possível abrir o microfone: '+e.message)}
+}
+async function stopTalk(){
+ talkPressed=false;
+ $('talk').classList.remove('live');$('talk').textContent='🎙 Segure para falar';
+ if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;
+  await swapSenderTrack('audio',placeholderAudio);sendData({type:'talking',on:false});setAudioSession()}
+}
+$('talk').addEventListener('pointerdown',e=>{e.preventDefault();talkPressed=true;startTalk()});
+['pointerup','pointerleave','pointercancel','contextmenu'].forEach(ev=>$('talk').addEventListener(ev,e=>{if(ev==='contextmenu')e.preventDefault();stopTalk()}));
+
+$('diagBtn').onclick=()=>{diagOn=!diagOn;$('diagBox').classList.toggle('hidden',!diagOn);logDiag()};
+$('babyDiagBtn').onclick=()=>{diagOn=!diagOn;$('babyDiag').classList.toggle('hidden',!diagOn);logDiag()};
+$('forceReconnect').onclick=()=>{attempt=0;connectGen++;connecting=false;if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}connectToBaby()};
+$('resumeBtn').onclick=()=>{attempt=0;connectToBaby()};
+$('forgetBtn').onclick=()=>{
+ if(!confirm('Esquecer o pareamento? Você vai precisar ler o QR Code de novo.'))return;
+ babyId='';store.del('chloeBabyId');connectGen++;connecting=false;everLive=false;lastFrameAt=0;
+ if(dataConn){try{dataConn.close()}catch(e){}dataConn=null}
+ if(videoCall){try{videoCall.close()}catch(e){}videoCall=null}
+ $('parentVideo').srcObject=null;$('parentVideo').classList.add('hidden');
+ $('videoPlaceholder').classList.remove('hidden');document.body.classList.remove('call-mode');
+ $('connectArea').classList.remove('hidden');$('resumeBtn').classList.add('hidden');
+ badge('Não conectado');status('parentStatus','Pareamento esquecido. Leia o QR Code do celular do quarto.');
+};
 $('scanQr').onclick=async()=>{
  try{
-  if(!window.Html5Qrcode)throw Error('O leitor não carregou. Atualize a página e tente novamente.');
+  if(!window.Html5Qrcode)throw Error('o leitor não carregou, atualize a página');
   $('qrReader').classList.remove('hidden');$('scanHint').textContent='Solicitando acesso à câmera…';
   $('scanQr').disabled=true;
   scanner=new Html5Qrcode('qrReader');
   await scanner.start({facingMode:'environment'},{fps:12,qrbox:{width:230,height:230}},async decoded=>{
-   try{await scanner.stop()}catch(e){}$('qrReader').classList.add('hidden');
+   try{await scanner.stop()}catch(e){}$('qrReader').classList.add('hidden');$('scanQr').disabled=false;
    let code=decoded;
    try{const u=new URL(decoded);code=u.searchParams.get('join')||decoded}catch(e){}
-   $('scanHint').textContent='QR Code lido. Conectando…';
-   await connectToBaby(code);
+   babyId=String(code).trim();store.set('chloeBabyId',babyId);
+   $('scanHint').textContent='QR lido e salvo. Da próxima vez não precisa ler de novo.';
+   attempt=0;connectToBaby();
   },()=>{});
   $('scanHint').textContent='Aponte para o QR Code no celular do quarto.';
  }catch(e){$('qrReader').classList.add('hidden');$('scanQr').disabled=false;status('parentStatus','Não foi possível abrir o leitor: '+(e.message||e))}
 };
+
+/* ---------- celular da Chloe ---------- */
+let babyPeerTimer=null,babyStarting=false;
+function scheduleBabyPeer(delay){
+ if(role!=='baby'||babyPeerTimer)return;
+ babyPeerTimer=setTimeout(()=>{babyPeerTimer=null;startBabyPeer()},delay||3000);
+}
+async function startBabyPeer(){
+ if(role!=='baby'||!media)return;
+ try{
+  await ensurePeer(babyId);
+  showBabyQr();
+  status('babyStatus',dataConn&&dataConn.open?'iPhone conectado.':'Pronto. Código permanente ativo — o iPhone reconecta sozinho, sem ler QR de novo.');
+  badge(dataConn&&dataConn.open?'Ao vivo':'Quarto pronto',dataConn&&dataConn.open?'ok':'');
+ }catch(e){lastError='sinalização: '+(e.message||e.type||e);scheduleBabyPeer(4000)}
+}
+function showBabyQr(){
+ $('babyCode').value=babyId;$('babyCodeBox').classList.remove('hidden');
+ $('babyQr').innerHTML='';
+ const joinUrl=location.href.split('?')[0].split('#')[0]+'?join='+encodeURIComponent(babyId);
+ try{new QRCode($('babyQr'),{text:joinUrl,width:190,height:190,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){}
+}
+async function startBabyCamera(){
+ if(babyStarting)return;babyStarting=true;
+ try{
+  $('startBaby').disabled=true;status('babyStatus','Abrindo câmera…');keepAwake();
+  if(!babyId||!/^chloe-/.test(babyId)){babyId=fixedId('chloeBabyId','chloe-',16)}
+  else store.set('chloeBabyId',babyId);
+  media=await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:{ideal:cameraFacing},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24}},
+   audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  media.getVideoTracks().forEach(t=>{t.contentHint='motion';
+   t.addEventListener('ended',()=>{status('babyStatus','Câmera foi interrompida, religando sozinha…');restartBabyCamera()})});
+  $('babyPreview').srcObject=media;$('babyPreview').play().catch(()=>{});
+  $('switchCamera').disabled=false;$('startBaby').textContent='Câmera ligada ✓';
+  await startBabyPeer();
+ }catch(e){
+  lastError='câmera: '+e.message;
+  status('babyStatus','Não foi possível iniciar: '+e.message+' — toque no botão pra tentar de novo.');
+  $('startBaby').disabled=false;
+ }finally{babyStarting=false}
+}
+async function restartBabyCamera(){
+ if(role!=='baby')return;
+ try{
+  const fresh=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:cameraFacing},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24}},audio:false});
+  const nt=fresh.getVideoTracks()[0];nt.contentHint='motion';
+  const pc=videoCall&&videoCall.peerConnection;
+  const sender=pc&&pc.getSenders().find(s=>s.track&&s.track.kind==='video');
+  if(sender)await sender.replaceTrack(nt);
+  const old=media&&media.getVideoTracks()[0];
+  if(media){if(old)media.removeTrack(old);media.addTrack(nt)}
+  $('babyPreview').srcObject=media;$('babyPreview').play().catch(()=>{});
+  status('babyStatus','Câmera religada.');
+ }catch(e){setTimeout(restartBabyCamera,4000)}
+}
+$('startBaby').onclick=startBabyCamera;
+function onParentData(conn){
+ if(dataConn&&dataConn!==conn){try{dataConn.close()}catch(e){}}
+ dataConn=conn;lastPongAt=Date.now();
+ conn.on('open',()=>status('babyStatus','iPhone conectado. Iniciando vídeo…'));
+ conn.on('data',msg=>{
+  if(!msg)return;lastPongAt=Date.now();
+  if(msg.type==='ping'){try{conn.send({type:'pong',t:msg.t})}catch(e){}}
+  else if(msg.type==='watch'){parentId=msg.parentId||parentId;sendBabyVideo()}
+  else if(msg.type==='parent-camera'){babyParentCamOn=!!msg.on;updateBabyCallMode()}
+  else if(msg.type==='talking'){status('babyStatus',msg.on?'O responsável está falando com você.':'Câmera ligada.')}
+ });
+ conn.on('close',()=>{if(dataConn===conn){dataConn=null;babyParentCamOn=false;updateBabyCallMode();
+  status('babyStatus','iPhone saiu. Câmera continua ligada e o código é o mesmo — quando ele voltar, conecta sozinho.');
+  badge('Quarto pronto')}});
+ conn.on('error',e=>{lastError='dados: '+(e.message||e)});
+}
+function updateBabyCallMode(){
+ const on=babyParentCamOn&&$('parentCamOnBaby').srcObject;
+ $('parentCamOnBaby').classList.toggle('ghost',!on);
+ document.body.classList.toggle('baby-call-mode',!!on);
+}
+let babyCallGen=0;
+function sendBabyVideo(){
+ if(!parentId||!media||!peer||!peerOpen)return;
+ const gen=++babyCallGen;
+ if(videoCall){try{videoCall.close()}catch(e){}videoCall=null}
+ status('babyStatus','Enviando imagem para o iPhone…');
+ const call=peer.call(parentId,media,{metadata:{type:'baby-video'}});
+ videoCall=call;
+ call.on('stream',stream=>{
+  if(videoCall!==call||gen!==babyCallGen)return;
+  const v=$('parentCamOnBaby');v.srcObject=stream;v.muted=false;v.volume=1;
+  v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
+  updateBabyCallMode();
+  status('babyStatus','<span class="liveDot on"></span>Imagem ao vivo no iPhone.');
+  badge('Ao vivo','ok');lastFrameAt=Date.now();
+  if(call.peerConnection)capBitrate(call.peerConnection,900);
+ });
+ call.on('close',()=>{if(videoCall===call){videoCall=null;babyParentCamOn=false;updateBabyCallMode();
+  if(media)status('babyStatus','Vídeo interrompido. Aguardando o iPhone pedir de novo…')}});
+ call.on('error',e=>{lastError='vídeo: '+(e.message||e.type||e);
+  if(videoCall===call)status('babyStatus','Erro no vídeo, aguardando reconexão do iPhone…')});
+}
 $('switchCamera').onclick=async()=>{
  if(!media)return;const btn=$('switchCamera');btn.disabled=true;
- const oldFacing=cameraFacing;const oldTrack=media.getVideoTracks()[0];const next=oldFacing==='environment'?'user':'environment';
+ const next=cameraFacing==='environment'?'user':'environment';
  try{
-  if(oldTrack)oldTrack.stop();
-  let fresh;
-  try{fresh=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:next},width:{ideal:1280},height:{ideal:720}},audio:false})}
-  catch(e){fresh=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:next}},audio:false})}
-  const newTrack=fresh.getVideoTracks()[0];
-  const sender=videoCall&&videoCall.peerConnection&&videoCall.peerConnection.getSenders().find(s=>s.track&&s.track.kind==='video');
-  if(sender)await sender.replaceTrack(newTrack);
-  media.removeTrack(oldTrack);media.addTrack(newTrack);
-  fresh.getTracks().filter(t=>t!==newTrack).forEach(t=>t.stop());
-  cameraFacing=next;$('babyPreview').srcObject=media;
-  if(!sender&&parentId)sendBabyVideo();
+  const fresh=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:next},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24}},audio:false})
+   .catch(()=>navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:next}},audio:false}));
+  const nt=fresh.getVideoTracks()[0];nt.contentHint='motion';
+  const pc=videoCall&&videoCall.peerConnection;
+  const sender=pc&&pc.getSenders().find(s=>s.track&&s.track.kind==='video');
+  if(sender)await sender.replaceTrack(nt);
+  const old=media.getVideoTracks()[0];
+  if(old){media.removeTrack(old);old.stop()}
+  media.addTrack(nt);cameraFacing=next;
+  $('babyPreview').srcObject=media;$('babyPreview').play().catch(()=>{});
   status('babyStatus',next==='user'?'Câmera frontal ligada.':'Câmera traseira ligada.');
- }catch(e){
-  status('babyStatus','Falha ao trocar câmera: '+(e.message||e));
-  try{const restore=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:oldFacing}},audio:false});const track=restore.getVideoTracks()[0];media.removeTrack(oldTrack);media.addTrack(track);$('babyPreview').srcObject=media;cameraFacing=oldFacing}catch(err){}
- }finally{btn.disabled=false}
+ }catch(e){lastError='trocar câmera: '+e.message;status('babyStatus','Falha ao trocar câmera: '+e.message)}
+ finally{btn.disabled=false}
 };
-async function toggleMyCamera(){if(myCameraOn){if(parentCameraCall){try{parentCameraCall.close()}catch(e){}parentCameraCall=null}if(parentCameraStream){parentCameraStream.getTracks().forEach(t=>t.stop());parentCameraStream=null}$('myPreview').srcObject=null;$('myPreview').classList.add('hidden');myCameraOn=false;$('myCamera').textContent='📷 Ligar minha câmera';status('parentStatus','Sua câmera está desligada. Você continua vendo o quarto.');return;}try{if(!babyId||!peer)throw Error('Conecte ao quarto primeiro.');parentCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'user'},width:{ideal:640},height:{ideal:480}},audio:false});$('myPreview').srcObject=parentCameraStream;$('myPreview').classList.remove('hidden');parentCameraCall=peer.call(babyId,parentCameraStream,{metadata:{type:'parent-camera'}});myCameraOn=true;$('myCamera').textContent='⏹ Desligar minha câmera';parentCameraCall.on('close',()=>{if(myCameraOn){myCameraOn=false;$('myCamera').textContent='📷 Ligar minha câmera'}});parentCameraCall.on('error',e=>status('parentStatus','Erro na sua câmera: '+e.message));status('parentStatus','Sua câmera está ligada. A Chloe poderá ver você.');}catch(e){status('parentStatus','Não foi possível ligar sua câmera: '+(e.message||e));if(parentCameraStream){parentCameraStream.getTracks().forEach(t=>t.stop());parentCameraStream=null}}}
-async function startTalk(){try{if(!peer||!babyId)throw Error('Conecte ao quarto primeiro.');if(micStream)return;micStream=await navigator.mediaDevices.getUserMedia({audio:true});if(!talkPressed){micStream.getTracks().forEach(t=>t.stop());micStream=null;return}const talkCall=peer.call(babyId,micStream,{metadata:{type:'talk'}});talkCall.on('error',e=>status('parentStatus','Erro ao falar: '+e.message));status('parentStatus','Microfone ligado. Fale agora.');}catch(e){status('parentStatus','Não foi possível abrir o microfone: '+(e.message||e))}}
-function stopTalk(){talkPressed=false;if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}status('parentStatus','Microfone desligado.')}
-$('myCamera').onclick=toggleMyCamera;
-$('audioHint').onclick=()=>{remoteAudioEnabled=!remoteAudioEnabled;$('parentVideo').muted=!remoteAudioEnabled;if(remoteAudioEnabled){$('parentVideo').play().then(()=>{$('audioHint').textContent='🔇 Silenciar áudio do quarto';status('parentStatus','Áudio do quarto ativado. O iPhone pode pausar outros áudios enquanto você escuta a câmera.')}).catch(()=>{remoteAudioEnabled=false;$('parentVideo').muted=true;$('audioHint').textContent='🔊 Ouvir áudio do quarto';status('parentStatus','Toque novamente para liberar o áudio.')})}else{$('audioHint').textContent='🔊 Ouvir áudio do quarto';status('parentStatus','Áudio do quarto silenciado. Sua música pode continuar.') }};
-$('myCamera').onclick=toggleMyCamera;$('talk').addEventListener('pointerdown',e=>{e.preventDefault();talkPressed=true;startTalk()});['pointerup','pointerleave','pointercancel'].forEach(ev=>$('talk').addEventListener(ev,stopTalk));
-function sendBabyVideo(){
- if(!parentId||!media||!peer)return;
- if(videoCall){try{videoCall.close()}catch(e){}}
- status('babyStatus','Enviando imagem para o iPhone…');
- videoCall=peer.call(parentId,media,{metadata:{type:'baby-video'}});
- videoCall.on('stream',()=>{status('babyStatus','Imagem ao vivo. Câmera do responsável pode ser ligada pelo iPhone.');badge('Ao vivo',true)});
- videoCall.on('close',()=>{if(media)status('babyStatus','Vídeo interrompido.')});
- videoCall.on('error',e=>status('babyStatus','Erro no vídeo: '+e.message));
-}
+$('rotateCode').onclick=()=>{
+ if(!confirm('Gerar um código novo? O QR antigo para de funcionar e você precisará ler o novo no iPhone.'))return;
+ babyId='chloe-'+randHex(16);store.set('chloeBabyId',babyId);
+ if(dataConn){try{dataConn.close()}catch(e){}dataConn=null}
+ if(videoCall){try{videoCall.close()}catch(e){}videoCall=null}
+ if(peer){try{peer.destroy()}catch(e){}peer=null;peerOpen=false}
+ showBabyQr();startBabyPeer();
+ status('babyStatus','Código novo gerado. Leia o QR novo no iPhone uma vez.');
+};
 
+/* ---------- ciclo de vida ---------- */
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'){
+  if(role==='baby'){keepAwake();if(media&&!peerOpen)scheduleBabyPeer(800)}
+  if(role==='parent'&&everLive)keepAwake();
+  if(role==='parent'&&babyId){
+   const age=lastFrameAt?Date.now()-lastFrameAt:Infinity;
+   if(age>4000&&!connecting){attempt=0;connectToBaby()}
+   const v=$('parentVideo');if(v.srcObject)v.play().catch(()=>{});
+  }
+ }
+});
+window.addEventListener('pageshow',e=>{
+ if(role==='parent'&&babyId&&e.persisted){attempt=0;connectToBaby()}
+ if(role==='baby'&&media){keepAwake();if(!peerOpen)scheduleBabyPeer(800)}
+});
+window.addEventListener('online',()=>{
+ if(role==='parent'&&babyId){attempt=0;connectToBaby()}
+ if(role==='baby'&&media)scheduleBabyPeer(800);
+});
+window.addEventListener('offline',()=>{
+ if(role==='parent')status('parentStatus','Sem internet agora. Assim que voltar, reconecto sozinho.');
+ if(role==='baby')status('babyStatus','Sem internet agora. Câmera segue ligada, reconecto quando voltar.');
+});
+
+/* ---------- início: QR por link, papel salvo, reconexão automática ---------- */
+(function init(){
+ const params=new URLSearchParams(location.search);
+ const join=params.get('join');
+ if(join){
+  babyId=join.trim();store.set('chloeBabyId',babyId);
+  history.replaceState(null,'',location.pathname);
+  showRole('parent');
+  status('parentStatus','Código recebido e salvo. Conectando…');
+  connectToBaby();
+  return;
+ }
+ const savedRole=store.get('chloeRole');
+ if(savedRole==='baby'){
+  showRole('baby');
+  /* tenta religar sozinho; se o navegador exigir toque, o botão fica lá */
+  startBabyCamera();
+ }else if(savedRole==='parent'&&babyId){
+  showRole('parent');
+  connectToBaby();
+ }
+})();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
 </script></body></html>

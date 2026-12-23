@@ -1,16 +1,43 @@
-MONITOR CHLOE v0.1 — PROTÓTIPO DE TESTE
+MONITOR CHLOE v1.0
 
-Arquivos: index.html, manifest.webmanifest e sw.js.
+Arquivos: index.html, manifest.webmanifest e sw.js. Publique em HTTPS
+(ex.: GitHub Pages) e abra o mesmo endereço nos dois aparelhos.
 
-Para testar em dois celulares, publique estes arquivos em uma hospedagem HTTPS estática (ex.: GitHub Pages). Abra o mesmo endereço nos dois aparelhos.
+COMO USAR
+1) No celular da Chloe: toque "Celular da Chloe", permita câmera e
+   microfone e mantenha a página aberta, aparelho na energia.
+2) No iPhone: toque "Seu iPhone" e leia o QR Code uma única vez.
+   O pareamento fica salvo: nas próximas vezes ele reconecta sozinho,
+   sem QR, mesmo se um dos lados fechar e reabrir a página.
+3) Botões no iPhone: "Ouvir o quarto" (padrão é mudo, pra não pausar
+   sua música; o áudio mistura com o Spotify), "Janelinha (PiP)" pra
+   continuar vendo por cima de outros apps, "Minha câmera" pra ela
+   ver você e "Segure para falar".
 
-1) No Samsung: escolha “Celular da Chloe”, toque “Ligar câmera e gerar código”, permita câmera/microfone e mantenha a página aberta.
-2) No iPhone: escolha “Seu iPhone”, digite o código e toque “Conectar ao quarto”.
-3) Teste vídeo primeiro. O áudio do quarto e o botão de falar são experimentais.
+O QUE MUDOU NA v1.0 (a v0.9 caía e não voltava)
+- Código permanente por aparelho (antes mudava a cada abertura, e o
+  código salvo no iPhone apontava pra um aparelho que não existia mais).
+- Reconexão infinita com espera crescente (antes desistia após
+  2 tentativas e só voltava tocando no botão).
+- Vigia de imagem: se os quadros param por 7s, reconecta sozinho,
+  mesmo que a conexão pareça viva (antes imagem congelada era
+  considerada "saudável" e nada acontecia).
+- Uma única chamada nos dois sentidos (antes eram 3 conexões
+  separadas; falar e ligar a câmera derrubavam/renegociavam tudo).
+- Link do QR (?join=) agora é lido de verdade ao abrir.
+- PiP real no iPhone e áudio do quarto misturando com o Spotify.
+- Ao cair, mantém o último quadro com aviso, sem apagar a tela.
+- Botão Diagnóstico nos dois lados pra ver onde está o problema.
 
-LIMITAÇÕES IMPORTANTES DESTA VERSÃO:
-- A sinalização usa o serviço público PeerJS e o transporte WebRTC direto; não há servidor TURN próprio. Algumas redes móveis/NATs podem impedir a conexão.
-- A negociação de áudio bidirecional ainda precisa de ajustes e testes reais em Safari/iOS e Chrome/Android. Não considere o push-to-talk pronto para uso confiável.
-- iOS pode pausar páginas quando bloqueadas e pode reduzir/interromper o áudio do Spotify ao abrir microfone/áudio remoto. Não há garantia de tocar Spotify simultaneamente.
-- Wake Lock funciona apenas enquanto o navegador permite; manter a página aberta e o aparelho na energia é recomendado.
-- Este protótipo não é adequado como único meio de supervisão de uma criança.
+LIMITES HONESTOS
+- Sinalização e TURN gratuitos do PeerJS: funcionam, mas sem garantia.
+  Para uso sério e longe de casa, o próximo passo é um servidor TURN
+  próprio (coturn) ou um plano de TURN.
+- iPhone com a tela bloqueada ou o app fechado de vez: o iOS suspende
+  a página e a imagem para. Com a janelinha (PiP) aberta ela continua.
+  Ao voltar pro app, reconecta sozinho em segundos.
+- Falar pelo microfone pausa o Spotify enquanto você segura o botão
+  (limite do iOS). Ouvir o quarto, não: mistura com a música.
+- Quem tiver o QR/código consegue ver a câmera. Não compartilhe foto
+  do QR. Se vazar, use "Gerar código novo" no celular da Chloe.
+- Não substitui supervisão presencial de uma criança.
