@@ -52,7 +52,7 @@ body.call #connectArea,body.call #parentTools{display:none}
 body:not(.call) #topBar{display:none}
 #controls{position:absolute;z-index:5;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);display:none}
 body.call #controls{display:block}
-#controls .row{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+#controls .row{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
 .ctl{border:1px solid #ffffff2e;background:#131e31e0;backdrop-filter:blur(16px);color:#fff;border-radius:18px;padding:11px 4px 9px;font-size:11.5px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:64px}
 .ctl .ic{font-size:21px;line-height:1}
 .ctl.active{background:#15915fe8;border-color:#7ce7a8}
@@ -76,11 +76,12 @@ body.babycall #babyPreview{position:absolute!important;inset:0;width:100%!import
 body.babycall.parentcam #parentCam{opacity:1!important;display:block!important;position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none!important;aspect-ratio:auto!important;object-fit:cover;border:0;border-radius:0;z-index:1;background:#000}
 body.babycall.parentcam #babyPreview{top:calc(env(safe-area-inset-top) + 14px);right:14px;width:25%!important;height:auto!important;aspect-ratio:3/4;max-width:112px;z-index:3;border:2px solid #fff;border-radius:16px}
 body.babycall #rolePanel{display:none!important}
+#flipCallBtn{position:absolute;z-index:5;right:14px;bottom:calc(env(safe-area-inset-bottom) + 86px);background:#070a11b8;color:#fff;border:1px solid #ffffff40;border-radius:999px;padding:11px 15px;font-weight:800;backdrop-filter:blur(12px)}
 #babyBanner{position:absolute;z-index:4;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 22px);text-align:center;background:#070a11b8;backdrop-filter:blur(14px);border:1px solid #ffffff26;border-radius:16px;padding:13px;font-weight:750;font-size:15px;display:none}
 body.babycall #babyBanner{display:block}
 </style></head>
 <body><main>
-<div class="brand"><div><b>◉ MONITOR CHLOE</b><small>Monitor ao vivo · v2.5</small></div><div id="badge" class="pill">Não conectado</div></div>
+<div class="brand"><div><b>◉ MONITOR CHLOE</b><small>Monitor ao vivo · v2.6</small></div><div id="badge" class="pill">Não conectado</div></div>
 
 <div id="rolePanel" class="panel"><h2>Qual aparelho é este?</h2><p class="sub">Escolha uma vez. O aparelho lembra e o pareamento fica salvo — QR só na primeira vez.</p><div class="roles">
 <button class="role" id="babyRole">📷 Celular da Chloe<span>Fica no quarto, apontado pra ela, ligado na energia.</span></button>
@@ -93,6 +94,7 @@ body.babycall #babyBanner{display:block}
 <video id="babyPreview" autoplay muted playsinline></video>
 <video id="parentCam" class="selfView ghost" autoplay muted playsinline></video>
 <div id="babyBanner">♥ Papai está aqui</div>
+<button id="flipCallBtn" class="hidden">🔄 Virar câmera</button>
 </div>
 <div id="babyStatus" class="status">Toque pra ligar a câmera e mostrar o QR Code.</div>
 <button id="startBaby" class="btn">Ligar câmera e mostrar QR Code</button>
@@ -103,7 +105,7 @@ body.babycall #babyBanner{display:block}
 </div>
 <div id="babyTools">
 <button id="switchCamera" class="btn secondary" disabled>🔄 Trocar câmera frontal/traseira</button>
-<button id="rotateCode" class="btn danger">♻️ Gerar código novo (invalida o QR antigo)</button>
+<button id="rotateCode" class="btn danger">⏹ Parar este pareamento e gerar código novo</button>
 <button id="babyDiagBtn" class="btn secondary">🩺 Diagnóstico</button>
 <div id="babyDiag" class="diag hidden"></div>
 </div>
@@ -114,6 +116,7 @@ body.babycall #babyBanner{display:block}
 <h2>Ver a Chloe</h2><p class="sub">Leia o QR do celular do quarto uma única vez. Depois é só abrir que ela aparece.</p>
 <button id="resumeBtn" class="btn green hidden">▶ Continuar vendo a Chloe (sem QR)</button>
 <button id="scanQr" class="btn">▦ Ler QR Code do celular do quarto</button>
+<button id="stopPairingBtn" class="btn danger">⏹ Parar pareamento e começar de novo</button>
 <div id="qrReader" class="hidden"></div>
 <p class="note" id="scanHint">Aponte a câmera do iPhone pro QR Code no celular do quarto.</p>
 </div>
@@ -121,12 +124,13 @@ body.babycall #babyBanner{display:block}
 <div class="placeholder" id="videoPlaceholder">A imagem da Chloe vai aparecer aqui, em tela cheia.</div>
 <video id="parentVideo" autoplay muted playsinline disablepictureinpicture="false" class="hidden"></video>
 <video id="myPreview" class="selfView hidden" autoplay muted playsinline></video>
-<div id="topBar"><div id="livePill"><span class="dot" id="liveDot"></span><span id="liveText">Conectando…</span></div><div id="sigPill">sinal —</div><button id="stopAutoBtn" class="hidden" style="background:rgba(20,24,32,.8);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:9px 13px;font-weight:800">⏸ Parar / ler QR</button></div>
+<div id="topBar"><div id="livePill"><span class="dot" id="liveDot"></span><span id="liveText">Conectando…</span></div><div id="sigPill">sinal —</div><button id="stopAutoBtn" style="background:rgba(20,24,32,.8);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:9px 13px;font-weight:800;pointer-events:auto">⏹ Trocar celular</button></div>
 <div id="controls">
 <div class="row">
 <button class="ctl" id="audioBtn" disabled><span class="ic">🔊</span>Ouvir</button>
 <button class="ctl" id="pipBtn" disabled><span class="ic">🪟</span>Janelinha</button>
 <button class="ctl" id="myCamera" disabled><span class="ic">📷</span>Minha câmera</button>
+<button class="ctl" id="flipHerBtn" disabled><span class="ic">🔄</span>Virar dela</button>
 <button class="ctl" id="diagBtn"><span class="ic">🩺</span>Diagnóstico</button>
 </div>
 <button id="talkBtn" disabled>🎙 Toque para falar com ela</button>
@@ -149,7 +153,9 @@ body.babycall #babyBanner{display:block}
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>
 'use strict';
-/* Monitor Chloe 2.5 — QR imediato ao entrar como celular da Chloe
+/* Monitor Chloe 2.6 — botão parar pareamento/começar de novo sempre
+   visível, botões de virar câmera que faltavam no HTML (o script
+   quebrava neles e matava parar/esquecer/ler QR/início). 2.5: QR imediato ao entrar como celular da Chloe
    (sem esperar câmera/sinalização), câmera mesmo sem microfone e
    erro de sinalização visível. Base: projeto novo 2.0.
    Intenção: pai na academia, filha dormindo em casa; abrir e ver,
@@ -208,7 +214,7 @@ async function keepAwake(){try{if('wakeLock'in navigator&&!wakeLock){wakeLock=aw
 function backoff(){return Math.min(20000,900*Math.pow(1.7,Math.min(attempt,7)))+Math.random()*500}
 function sendSig(msg){try{if(dataConn&&dataConn.open){dataConn.send(msg);return true}}catch(e){}return false}
 function diagText(){
- return ['papel: '+(role==='baby'?'celular da Chloe':'iPhone do pai')+' · v2.5'+(standalone?' · app tela de início':' · navegador'),
+ return ['papel: '+(role==='baby'?'celular da Chloe':'iPhone do pai')+' · v2.6'+(standalone?' · app tela de início':' · navegador'),
  'sinalização: '+(peerOpen?'conectada':'fora')+' · canal: '+(dataConn&&dataConn.open?'aberto':'fechado'),
  'chamada: '+(pc?pc.connectionState+' / ICE '+pc.iceConnectionState+' / sinalização '+pc.signalingState:'nenhuma'),
  'último quadro: '+(lastFrameAt?Math.max(0,Math.round((Date.now()-lastFrameAt)/100)/10)+'s atrás':'nunca')+' · qualidade nível '+qualityTier,
@@ -243,7 +249,7 @@ function ensurePeer(myId){
    if(peer!==p)return;lastError=(e.type||'')+' '+(e.message||'');
    if(e.type==='unavailable-id'){
     peerOpen=false;clearTimeout(to);
-    status(role==='baby'?'babyStatus':'parentStatus','Código ainda ocupado pela sessão anterior, aguardando liberar…');
+    status(role==='baby'?'babyStatus':'parentStatus',role==='baby'?'Este código está ocupado por outro aparelho aberto (o celular antigo?). Feche a página nele, ou toque em “⏹ Parar este pareamento e gerar código novo” aqui e leia o QR novo no iPhone do papai.':'Código ainda ocupado pela sessão anterior, aguardando liberar…');
     setTimeout(()=>{if(peer===p){try{p.destroy()}catch(err){}peer=null}
      if(role==='baby')startBabyPeer();else scheduleReconnect(3000)},4000);
     reject(e);return;
@@ -450,8 +456,8 @@ function attachBabyVideo(stream){
  a.muted=!listenOn;a.volume=1;
  if(listenOn)a.play().catch(()=>{});
  v.classList.remove('hidden');$('videoPlaceholder').classList.add('hidden');
- document.body.classList.add('call');$('connectArea').classList.add('hidden');$('stopAutoBtn').classList.add('hidden');
- ['audioBtn','pipBtn','myCamera','talkBtn'].forEach(id=>$(id).disabled=false);
+ document.body.classList.add('call');$('connectArea').classList.add('hidden');$('stopAutoBtn').classList.remove('hidden');
+ ['audioBtn','pipBtn','myCamera','talkBtn','flipHerBtn'].forEach(id=>$(id).disabled=false);
  v.play().catch(()=>{});
  keepAwake();watchFrames(v);
 }
@@ -641,24 +647,27 @@ $('talkBtn').addEventListener('contextmenu',e=>e.preventDefault());
 $('flipHerBtn').onclick=()=>{sendSig({type:'flip'});status('parentStatus','Pedindo pra virar a câmera dela…')};
 $('diagBtn').onclick=()=>{const el=$('diagBox');el.classList.toggle('hidden');el.textContent=diagText()};
 $('babyDiagBtn').onclick=()=>{const el=$('babyDiag');el.classList.toggle('hidden');el.textContent=diagText()};
-$('forceReconnect').onclick=()=>{attempt=0;connecting=false;if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}requestRecovery(true);connectToBaby()};
-$('resumeBtn').onclick=()=>{autoStopped=false;attempt=0;$('stopAutoBtn').classList.add('hidden');connectToBaby()};
-$('stopAutoBtn').onclick=()=>{
- autoStopped=true;attempt=0;
+$('forceReconnect').onclick=()=>{autoStopped=false;attempt=0;connecting=false;if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}requestRecovery(true);connectToBaby()};
+$('resumeBtn').onclick=()=>{autoStopped=false;attempt=0;connectToBaby()};
+function stopPairing(){
+ autoStopped=true;attempt=0;everLive=false;lastFrameAt=0;
  if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null}
  if(dataConn){try{dataConn.close()}catch(e){}dataConn=null}
  if(pc){try{pc.close()}catch(e){}pc=null}
+ const v=$('parentVideo');v.srcObject=null;v.classList.add('hidden');
+ $('videoPlaceholder').classList.remove('hidden');
  document.body.classList.remove('call');
  $('connectArea').classList.remove('hidden');
  $('resumeBtn').classList.toggle('hidden',!babyId);
- $('stopAutoBtn').classList.add('hidden');
  liveUI('','Parado');badge('Não conectado');
- status('parentStatus','Reconexão automática parada. Toque em Continuar pra tentar de novo, ou leia o QR Code do celular do quarto.');
-};
+ status('parentStatus','Pareamento parado. Pra começar de novo em outro celular: abra o link nele, toque em “Celular da Chloe” e leia o QR Code dele aqui em “Ler QR Code”. Pra voltar ao celular antigo, toque em Continuar.');
+}
+$('stopAutoBtn').onclick=stopPairing;
+$('stopPairingBtn').onclick=stopPairing;
 let forgetArmed=false;
 $('forgetBtn').onclick=()=>{
  if(!forgetArmed){forgetArmed=true;$('forgetBtn').textContent='Tem certeza? Toque de novo pra esquecer';setTimeout(()=>{forgetArmed=false;$('forgetBtn').textContent='Esquecer este pareamento'},4000);return}
- babyId='';store.del('chloeBabyId');everLive=false;lastFrameAt=0;remoteSession=0;
+ autoStopped=true;babyId='';store.del('chloeBabyId');everLive=false;lastFrameAt=0;remoteSession=0;
  if(dataConn){try{dataConn.close()}catch(e){}dataConn=null}
  if(pc){try{pc.close()}catch(e){}pc=null}
  $('parentVideo').srcObject=null;$('parentVideo').classList.add('hidden');
@@ -678,7 +687,10 @@ $('scanQr').onclick=async()=>{
    try{const u=new URL(decoded);code=u.searchParams.get('join')||decoded}catch(e){}
    babyId=String(code).trim();store.set('chloeBabyId',babyId);
    $('scanHint').textContent='QR lido e salvo. Da próxima vez não precisa ler de novo.';
-   attempt=0;connectToBaby();
+   autoStopped=false;attempt=0;everLive=false;lastFrameAt=0;
+   if(dataConn){try{dataConn.close()}catch(e){}dataConn=null}
+   if(pc){try{pc.close()}catch(e){}pc=null}
+   connectToBaby();
   },()=>{});
   $('scanHint').textContent='Aponte pro QR Code no celular do quarto.';
  }catch(e){$('qrReader').classList.add('hidden');$('scanQr').disabled=false;status('parentStatus','Não foi possível abrir o leitor: '+(e.message||e))}
@@ -850,8 +862,9 @@ async function startCall(restartIce){
  }catch(e){lastError='chamada: '+e.message}
  finally{callBusy=false}
 }
-$('switchCamera').onclick=async()=>{
- if(!media)return;const btn=$('switchCamera');btn.disabled=true;
+let flipping=false;
+async function flipCamera(){
+ if(!media||flipping)return;flipping=true;const btn=$('switchCamera');btn.disabled=true;
  const next=cameraFacing==='environment'?'user':'environment';
  try{
   const fresh=await navigator.mediaDevices.getUserMedia({video:{facingMode:{exact:next},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24}},audio:false})
@@ -864,17 +877,19 @@ $('switchCamera').onclick=async()=>{
   $('babyPreview').srcObject=media;$('babyPreview').play().catch(()=>{});
   status('babyStatus',next==='user'?'Câmera frontal ligada.':'Câmera traseira ligada.');
  }catch(e){lastError='trocar câmera: '+e.message;status('babyStatus','Falha ao trocar câmera: '+e.message)}
- finally{btn.disabled=false}
-};
+ finally{btn.disabled=false;flipping=false}
+}
+$('flipCallBtn').onclick=()=>flipCamera();
+$('switchCamera').onclick=()=>flipCamera();
 let rotateArmed=false;
 $('rotateCode').onclick=()=>{
- if(!rotateArmed){rotateArmed=true;$('rotateCode').textContent='Tem certeza? Toque de novo pra gerar código novo';setTimeout(()=>{rotateArmed=false;$('rotateCode').textContent='♻️ Gerar código novo (invalida o QR antigo)'},4000);return}
+ if(!rotateArmed){rotateArmed=true;$('rotateCode').textContent='Tem certeza? Toque de novo pra parar e gerar código novo';setTimeout(()=>{rotateArmed=false;$('rotateCode').textContent='⏹ Parar este pareamento e gerar código novo'},4000);return}
  babyId='chloe-'+randHex(16);store.set('chloeBabyId',babyId);
  if(dataConn){try{dataConn.close()}catch(e){}dataConn=null}
  if(pc){try{pc.close()}catch(e){}pc=null}
  if(peer){try{peer.destroy()}catch(e){}peer=null;peerOpen=false}
  showBabyQr();startBabyPeer();
- status('babyStatus','Código novo gerado. Leia o QR novo no iPhone uma vez.');
+ status('babyStatus','Pareamento antigo parado e código novo gerado. Leia o QR novo no iPhone do papai uma vez — o celular antigo não entra mais.');
 };
 
 /* ---------- ciclo de vida ---------- */

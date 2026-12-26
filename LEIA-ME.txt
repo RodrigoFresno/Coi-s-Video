@@ -1,4 +1,4 @@
-MONITOR CHLOE 2.5
+MONITOR CHLOE 2.6
 
 INTENÇÃO: pai na academia, filha dormindo em casa. Abrir e ver ela,
 sair pro Spotify com ela na janelinha por cima, voltar e ela continua
@@ -48,3 +48,13 @@ O QUE A 2.5 MUDA (2026-12-26)
   de novo, em vez de ficar em silêncio.
 - Se a biblioteca do QR não carregar (sem internet), a tela avisa e
   o código continua visível no campo abaixo do QR.
+
+O QUE A 2.6 MUDA (2026-12-26)
+- Botão "Parar pareamento e começar de novo" sempre visível no
+  iPhone do pai (e "Trocar celular" durante a chamada): para o loop
+  de reconexão com o celular antigo e libera ler o QR de outro.
+- No celular do quarto, "Parar este pareamento e gerar código novo"
+  invalida o código antigo (ex.: iPhone 6 ainda aberto com ele).
+- Correção grave: faltavam os botões de virar câmera no HTML e o
+  script quebrava neles, matando parar/esquecer/ler QR e a abertura
+  automática pelo QR. Agora todos os botões existem e funcionam.
