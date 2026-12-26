@@ -80,7 +80,7 @@ body.babycall #rolePanel{display:none!important}
 body.babycall #babyBanner{display:block}
 </style></head>
 <body><main>
-<div class="brand"><div><b>◉ MONITOR CHLOE</b><small>Monitor ao vivo · v2.4</small></div><div id="badge" class="pill">Não conectado</div></div>
+<div class="brand"><div><b>◉ MONITOR CHLOE</b><small>Monitor ao vivo · v2.5</small></div><div id="badge" class="pill">Não conectado</div></div>
 
 <div id="rolePanel" class="panel"><h2>Qual aparelho é este?</h2><p class="sub">Escolha uma vez. O aparelho lembra e o pareamento fica salvo — QR só na primeira vez.</p><div class="roles">
 <button class="role" id="babyRole">📷 Celular da Chloe<span>Fica no quarto, apontado pra ela, ligado na energia.</span></button>
@@ -149,7 +149,9 @@ body.babycall #babyBanner{display:block}
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>
 'use strict';
-/* Monitor Chloe 2.0 — projeto novo.
+/* Monitor Chloe 2.5 — QR imediato ao entrar como celular da Chloe
+   (sem esperar câmera/sinalização), câmera mesmo sem microfone e
+   erro de sinalização visível. Base: projeto novo 2.0.
    Intenção: pai na academia, filha dormindo em casa; abrir e ver,
    sair pro Spotify com ela na janelinha, voltar e ela continua lá.
    Arquitetura: PeerJS só como correio de sinalização (códigos fixos);
@@ -206,7 +208,7 @@ async function keepAwake(){try{if('wakeLock'in navigator&&!wakeLock){wakeLock=aw
 function backoff(){return Math.min(20000,900*Math.pow(1.7,Math.min(attempt,7)))+Math.random()*500}
 function sendSig(msg){try{if(dataConn&&dataConn.open){dataConn.send(msg);return true}}catch(e){}return false}
 function diagText(){
- return ['papel: '+(role==='baby'?'celular da Chloe':'iPhone do pai')+' · v2.4'+(standalone?' · app tela de início':' · navegador'),
+ return ['papel: '+(role==='baby'?'celular da Chloe':'iPhone do pai')+' · v2.5'+(standalone?' · app tela de início':' · navegador'),
  'sinalização: '+(peerOpen?'conectada':'fora')+' · canal: '+(dataConn&&dataConn.open?'aberto':'fechado'),
  'chamada: '+(pc?pc.connectionState+' / ICE '+pc.iceConnectionState+' / sinalização '+pc.signalingState:'nenhuma'),
  'último quadro: '+(lastFrameAt?Math.max(0,Math.round((Date.now()-lastFrameAt)/100)/10)+'s atrás':'nunca')+' · qualidade nível '+qualityTier,
@@ -332,6 +334,7 @@ function showRole(r){
  $('rolePanel').classList.add('hidden');
  $(r==='baby'?'babyPanel':'parentPanel').classList.remove('hidden');
  badge(r==='baby'?'Câmera do quarto':'Monitor');
+ if(r==='baby'){showBabyQr();status('babyStatus','QR pronto aí embaixo. Ligando a câmera…')}
  if(r==='parent'){
   $('resumeBtn').classList.toggle('hidden',!babyId);
   if(babyId)status('parentStatus','Pareamento salvo. Toque em “Continuar vendo a Chloe” — sem QR.');
@@ -682,24 +685,42 @@ $('scanQr').onclick=async()=>{
 };
 
 /* ---------- celular da Chloe ---------- */
-let babyPeerTimer=null,babyStarting=false,callBusy=false;
+let babyPeerTimer=null,babyStarting=false,callBusy=false,babyMicOk=true;
 function scheduleBabyPeer(delay){
  if(role!=='baby'||babyPeerTimer)return;
  babyPeerTimer=setTimeout(()=>{babyPeerTimer=null;startBabyPeer()},delay||3000);
 }
 async function startBabyPeer(){
  if(role!=='baby'||!media)return;
+ showBabyQr();
  try{
   await ensurePeer(babyId);showBabyQr();
-  status('babyStatus',dataConn&&dataConn.open?'Papai conectado.':'<span class="dot on"></span>Pronto. Código permanente ativo — o iPhone dele reconecta sozinho, sem QR.');
+  status('babyStatus',(dataConn&&dataConn.open?'Papai conectado.':'<span class="dot on"></span>Pronto. Código permanente ativo — o iPhone dele reconecta sozinho, sem QR.')+(babyMicOk?'':' (sem microfone do quarto)'));
   badge(dataConn&&dataConn.open?'Ao vivo':'Quarto pronto',dataConn&&dataConn.open?'ok':'');
- }catch(e){lastError='sinalização: '+(e.message||e.type||e);scheduleBabyPeer(4000)}
+ }catch(e){
+  lastError='sinalização: '+(e.type||e.message||e);
+  status('babyStatus','Câmera ligada e QR pronto aí embaixo, mas a sinalização falhou ('+(e.type||e.message||e)+'). Tentando de novo em 4s — confira a internet deste celular.');
+  badge('Sem sinalização','warn');
+  scheduleBabyPeer(4000);
+ }
+}
+function ensureBabyId(){
+ if(!babyId||!/^chloe-/.test(babyId))babyId=fixedId('chloeBabyId','chloe-',16);
+ else store.set('chloeBabyId',babyId);
+ return babyId;
 }
 function showBabyQr(){
+ ensureBabyId();
  $('babyCode').value=babyId;$('babyCodeBox').classList.remove('hidden');
  $('babyQr').innerHTML='';
  const joinUrl=location.href.split('?')[0].split('#')[0]+'?join='+encodeURIComponent(babyId);
- try{new QRCode($('babyQr'),{text:joinUrl,width:190,height:190,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){}
+ if(typeof QRCode==='undefined'){
+  lastError='qr: biblioteca não carregou';
+  $('babyQr').textContent='O QR não carregou (sem internet?). O código está no campo abaixo; recarregue a página com internet pra gerar o QR.';
+  return;
+ }
+ try{new QRCode($('babyQr'),{text:joinUrl,width:190,height:190,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}
+ catch(e){lastError='qr: '+e.message;$('babyQr').textContent='Não consegui desenhar o QR ('+e.message+'). O código está no campo abaixo.'}
 }
 /* destrava o som da voz do pai no toque de ligar a câmera:
    sem isso o navegador silencia a voz que chega depois */
@@ -713,21 +734,31 @@ function unlockRemoteAudio(){
 async function startBabyCamera(){
  if(babyStarting)return;babyStarting=true;
  try{
-  $('startBaby').disabled=true;status('babyStatus','Abrindo câmera…');keepAwake();unlockRemoteAudio();
-  if(!babyId||!/^chloe-/.test(babyId))babyId=fixedId('chloeBabyId','chloe-',16);
-  else store.set('chloeBabyId',babyId);
-  media=await navigator.mediaDevices.getUserMedia({
-   video:{facingMode:{ideal:cameraFacing},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24}},
-   audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+  $('startBaby').disabled=true;keepAwake();unlockRemoteAudio();
+  ensureBabyId();showBabyQr();
+  status('babyStatus','QR pronto aí embaixo. Abrindo câmera…');
+  const videoReq={facingMode:{ideal:cameraFacing},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24}};
+  babyMicOk=true;
+  try{
+   media=await navigator.mediaDevices.getUserMedia({
+    video:videoReq,
+    audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+  }catch(e1){
+   /* microfone negado ou ausente não pode derrubar a câmera */
+   babyMicOk=false;lastError='microfone: '+e1.message;
+   media=await navigator.mediaDevices.getUserMedia({video:videoReq,audio:false});
+  }
   media.getVideoTracks().forEach(t=>{t.contentHint='motion';
    t.addEventListener('ended',()=>{status('babyStatus','Câmera interrompida, religando sozinha…');restartBabyCamera()})});
   $('babyPreview').srcObject=media;$('babyPreview').play().catch(()=>{});
   $('switchCamera').disabled=false;$('startBaby').textContent='Câmera ligada ✓';
+  if(!babyMicOk)status('babyStatus','Câmera ligada sem microfone (negado ou falhou): dá pra ver, mas não ouvir o quarto. QR pronto aí embaixo.');
   await startBabyPeer();
  }catch(e){
   lastError='câmera: '+e.message;
-  status('babyStatus','Não foi possível iniciar: '+e.message+' — toque no botão pra tentar de novo.');
-  $('startBaby').disabled=false;
+  showBabyQr();
+  status('babyStatus','Não foi possível ligar a câmera: '+e.message+' — o QR já está aí embaixo, mas sem câmera o papai não vê nada. Toque no botão pra tentar de novo e permita a câmera.');
+  $('startBaby').disabled=false;$('startBaby').textContent='Ligar câmera e mostrar QR Code';
  }finally{babyStarting=false}
 }
 async function restartBabyCamera(){

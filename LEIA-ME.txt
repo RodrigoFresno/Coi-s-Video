@@ -1,4 +1,4 @@
-MONITOR CHLOE 2.0 — projeto novo
+MONITOR CHLOE 2.5
 
 INTENÇÃO: pai na academia, filha dormindo em casa. Abrir e ver ela,
 sair pro Spotify com ela na janelinha por cima, voltar e ela continua
@@ -38,3 +38,13 @@ LIMITES HONESTOS
   sério seria TURN próprio.
 - Quem tiver o QR/código vê a câmera. Não compartilhe foto do QR.
 - Não substitui supervisão presencial.
+
+O QUE A 2.5 MUDA (2026-12-26)
+- QR Code aparece na hora que entra como "Celular da Chloe", sem
+  esperar a câmera ligar nem a sinalização conectar.
+- Se o microfone for negado ou falhar, a câmera liga mesmo assim
+  (só não dá pra ouvir o quarto) e a tela avisa.
+- Se a sinalização falhar, a tela mostra o erro e que está tentando
+  de novo, em vez de ficar em silêncio.
+- Se a biblioteca do QR não carregar (sem internet), a tela avisa e
+  o código continua visível no campo abaixo do QR.
