@@ -81,7 +81,7 @@ body.babycall #rolePanel{display:none!important}
 body.babycall #babyBanner{display:block}
 </style></head>
 <body><main>
-<div class="brand"><div><b>◉ MONITOR CHLOE</b><small>Monitor ao vivo · v2.6</small></div><div id="badge" class="pill">Não conectado</div></div>
+<div class="brand"><div><b>◉ MONITOR CHLOE</b><small>Monitor ao vivo · v2.7</small></div><div id="badge" class="pill">Não conectado</div></div>
 
 <div id="rolePanel" class="panel"><h2>Qual aparelho é este?</h2><p class="sub">Escolha uma vez. O aparelho lembra e o pareamento fica salvo — QR só na primeira vez.</p><div class="roles">
 <button class="role" id="babyRole">📷 Celular da Chloe<span>Fica no quarto, apontado pra ela, ligado na energia.</span></button>
@@ -153,7 +153,9 @@ body.babycall #babyBanner{display:block}
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>
 'use strict';
-/* Monitor Chloe 2.6 — botão parar pareamento/começar de novo sempre
+/* Monitor Chloe 2.7 — sessão de áudio play-and-record pra capturar
+   microfone no app da tela de início, trilhas do pai associadas aos
+   m-lines negociados e estado da câmera dele no ping. 2.6: parar pareamento/começar de novo sempre
    visível, botões de virar câmera que faltavam no HTML (o script
    quebrava neles e matava parar/esquecer/ler QR/início). 2.5: QR imediato ao entrar como celular da Chloe
    (sem esperar câmera/sinalização), câmera mesmo sem microfone e
@@ -207,18 +209,36 @@ let myCameraOn=false,myCamStream=null,micStream=null,talkOn=false,talkBusy=false
 let cameraFacing='environment',babyParentCamOn=false,audioUnlocked=false;
 function status(id,msg){$(id).innerHTML=msg}
 function badge(msg,kind){$('badge').textContent=msg;$('badge').className='pill'+(kind?' '+kind:'')}
-function setAudioSession(){try{if('audioSession'in navigator)navigator.audioSession.type=($('mixSpotify')&&$('mixSpotify').checked)?'ambient':'playback'}catch(e){}}
-setAudioSession();
+function setAudioSession(capture){
+ try{
+  if(!('audioSession'in navigator))return;
+  navigator.audioSession.type=capture?'play-and-record':(($('mixSpotify')&&$('mixSpotify').checked)?'ambient':'playback');
+ }catch(e){}
+}
+async function captureMic(constraints){
+ setAudioSession(true);
+ try{return await navigator.mediaDevices.getUserMedia(constraints)}
+ catch(e){
+  /* no app da tela de início o iOS às vezes só libera depois de auto */
+  try{if('audioSession'in navigator)navigator.audioSession.type='auto'}catch(_){}
+  try{const stream=await navigator.mediaDevices.getUserMedia(constraints);setAudioSession(true);return stream}
+  catch(e2){setAudioSession(false);throw e2}
+ }
+}
+setAudioSession(false);
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 async function keepAwake(){try{if('wakeLock'in navigator&&!wakeLock){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null;if(document.visibilityState==='visible'&&(media||everLive))setTimeout(keepAwake,800)})}}catch(e){}}
 function backoff(){return Math.min(20000,900*Math.pow(1.7,Math.min(attempt,7)))+Math.random()*500}
 function sendSig(msg){try{if(dataConn&&dataConn.open){dataConn.send(msg);return true}}catch(e){}return false}
 function diagText(){
- return ['papel: '+(role==='baby'?'celular da Chloe':'iPhone do pai')+' · v2.6'+(standalone?' · app tela de início':' · navegador'),
+ return ['papel: '+(role==='baby'?'celular da Chloe':'iPhone do pai')+' · v2.7'+(standalone?' · app tela de início':' · navegador'),
  'sinalização: '+(peerOpen?'conectada':'fora')+' · canal: '+(dataConn&&dataConn.open?'aberto':'fechado'),
  'chamada: '+(pc?pc.connectionState+' / ICE '+pc.iceConnectionState+' / sinalização '+pc.signalingState:'nenhuma'),
  'último quadro: '+(lastFrameAt?Math.max(0,Math.round((Date.now()-lastFrameAt)/100)/10)+'s atrás':'nunca')+' · qualidade nível '+qualityTier,
  'tentativas: '+attempt+' · PiP: '+(pipOn?'ligado':'desligado')+' · ouvir: '+(listenOn?'sim':'não')+' · falar: '+(talkOn?'ligado':'desligado'),
+ role==='baby'
+  ?'microfone do quarto: '+(media&&media.getAudioTracks().length?'sim':'não')+' · câmera do papai: '+(babyParentCamOn?'ligada':'desligada')+' · imagem dele recebida: '+($('parentCam').srcObject?'sim':'não')
+  :'minha câmera: '+(myCameraOn?'ligada':'desligada')+' · sessão de áudio: '+(('audioSession'in navigator)?navigator.audioSession.type:'—'),
  'rede: '+(lastStatsTxt||'—'),
  lastError?'último erro: '+lastError:'sem erros registrados'].join('\n');
 }
@@ -260,7 +280,7 @@ function ensurePeer(myId){
  });
 }
 function wireData(conn,onMsg,onClose){
- conn.on('data',msg=>{lastPongAt=Date.now();if(msg&&msg.type==='ping'){try{conn.send({type:'pong'})}catch(e){}return}onMsg(msg)});
+ conn.on('data',msg=>{lastPongAt=Date.now();if(msg&&msg.type==='ping'){try{conn.send({type:'pong'})}catch(e){}}onMsg(msg)});
  conn.on('close',()=>{if(dataConn===conn)dataConn=null;onClose&&onClose()});
  conn.on('error',e=>{lastError='canal: '+(e.message||e.type||e)});
 }
@@ -329,7 +349,8 @@ function placeholders(){
 }
 async function swapTrack(kind,track){
  if(!pc)return false;
- const sender=pc.getSenders().find(s=>s.track&&s.track.kind===kind);
+ const tr=pc.getTransceivers().find(t=>t.receiver&&t.receiver.track&&t.receiver.track.kind===kind);
+ const sender=tr?tr.sender:pc.getSenders().find(s=>s.track&&s.track.kind===kind);
  if(!sender){lastError='sem canal de '+kind+' na chamada';return false}
  try{await sender.replaceTrack(track);return true}catch(e){lastError='trocar '+kind+': '+e.message;return false}
 }
@@ -361,7 +382,7 @@ async function connectToBaby(){
  if(autoStopped||role!=='parent'||!babyId||connecting)return;
  connecting=true;
  try{
-  setAudioSession();placeholders();
+  setAudioSession(talkOn);placeholders();
   if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
   liveUI('try',everLive?'Reconectando…':'Conectando…');
   status('parentStatus',everLive?'<span class="dot try"></span>Reconectando ao quarto… tentativa '+(attempt+1)+'. Não precisa fazer nada.':'Conectando ao celular do quarto…');
@@ -408,16 +429,23 @@ async function onBabySig(msg){
     remoteSession=msg.session;pcSession=msg.session;
     const c=newPC();
     placeholders();
-    const vt=c.addTransceiver(phVideo,{direction:'sendrecv'});preferH264(vt);
-    if(phAudio)c.addTransceiver(phAudio,{direction:'sendrecv'});
-    if(myCameraOn&&myCamStream)await swapTrack('video',myCamStream.getVideoTracks()[0]);
-    if(talkOn&&micStream)await swapTrack('audio',micStream.getAudioTracks()[0]);
     c.ontrack=e=>{
      lowLatency(e.receiver);
      if(e.track.kind==='video')attachBabyVideo(e.streams[0]||new MediaStream([e.track]));
     };
    }
-   await pc.setRemoteDescription(msg.sdp);await flushIce();
+   await pc.setRemoteDescription(msg.sdp);
+   /* câmera e voz do pai entram nos m-lines que a oferta negociou,
+      sem depender de transceiver criado antes da oferta */
+   for(const tr of pc.getTransceivers()){
+    try{
+     tr.direction='sendrecv';
+     const kind=tr.receiver&&tr.receiver.track&&tr.receiver.track.kind;
+     if(kind==='video'){preferH264(tr);await tr.sender.replaceTrack(myCameraOn&&myCamStream?myCamStream.getVideoTracks()[0]:phVideo)}
+     else if(kind==='audio'){await tr.sender.replaceTrack(talkOn&&micStream?micStream.getAudioTracks()[0]:phAudio)}
+    }catch(e){lastError='trilha do pai: '+e.message}
+   }
+   await flushIce();
    const answer=await pc.createAnswer();
    await pc.setLocalDescription(answer);
    sendSig({type:'answer',session:remoteSession,sdp:pc.localDescription});
@@ -498,7 +526,7 @@ setInterval(()=>{
  else if(everLive&&age>12000)requestRecovery(true);
  else if(!everLive&&!dataConn&&!reconnectTimer)scheduleReconnect(1000);
 },2000);
-setInterval(()=>{if(role==='parent')sendSig({type:'ping'})},3000);
+setInterval(()=>{if(role==='parent')sendSig({type:'ping',cam:myCameraOn,talk:talkOn})},3000);
 /* qualidade adaptativa + sinal, a partir do que realmente chega */
 let prevInbound=null;
 setInterval(async()=>{
@@ -528,9 +556,9 @@ setInterval(async()=>{
 },2500);
 
 /* ouvir o quarto misturando com o Spotify */
-$('mixSpotify').onchange=()=>{setAudioSession();status('parentStatus',$('mixSpotify').checked?'Áudio do quarto vai misturar com sua música.':'Áudio do quarto vai tocar sozinho (pode pausar o Spotify).')};
+$('mixSpotify').onchange=()=>{setAudioSession(talkOn);status('parentStatus',$('mixSpotify').checked?'Áudio do quarto vai misturar com sua música.':'Áudio do quarto vai tocar sozinho (pode pausar o Spotify).')};
 $('audioBtn').onclick=()=>{
- listenOn=!listenOn;setAudioSession();
+ listenOn=!listenOn;setAudioSession(talkOn);
  if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
  const v=$('parentVideo');v.muted=true;
  const a=$('babyAudio');a.muted=true;a.volume=1;
@@ -621,9 +649,8 @@ async function setTalk(on){
  if(talkBusy||on===talkOn)return;talkBusy=true;
  try{
   if(on){
-   setAudioSession();
    if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
-   micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+   micStream=await captureMic({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
    const ok=await swapTrack('audio',micStream.getAudioTracks()[0]);
    talkOn=true;sendSig({type:'talking',on:true});
    $('talkBtn').classList.add('live');$('talkBtn').textContent='🎙 Falando com ela… toque pra parar';
@@ -631,13 +658,13 @@ async function setTalk(on){
   }else{
    talkOn=false;sendSig({type:'talking',on:false});
    if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}
-   await swapTrack('audio',phAudio);setAudioSession();
+   await swapTrack('audio',phAudio);setAudioSession(false);
    $('talkBtn').classList.remove('live');$('talkBtn').textContent='🎙 Toque para falar com ela';
    status('parentStatus','<span class="dot on"></span>Microfone desligado. Sua música volta ao normal.');
   }
- }catch(e){lastError='microfone: '+e.message;talkOn=false;
+ }catch(e){lastError='microfone: '+e.message;talkOn=false;setAudioSession(false);
   $('talkBtn').classList.remove('live');$('talkBtn').textContent='🎙 Toque para falar com ela';
-  status('parentStatus','Não foi possível abrir o microfone: '+e.message+' — confira a permissão do microfone pra este site.')}
+  status('parentStatus','Não foi possível abrir o microfone: '+e.message+' — confira a permissão do microfone pra este site/app.')}
  finally{talkBusy=false}
 }
 $('talkBtn').addEventListener('pointerdown',e=>{e.preventDefault();talkDownAt=Date.now();if(!talkOn)setTalk(true)});
@@ -746,7 +773,7 @@ function unlockRemoteAudio(){
 async function startBabyCamera(){
  if(babyStarting)return;babyStarting=true;
  try{
-  $('startBaby').disabled=true;keepAwake();unlockRemoteAudio();
+  $('startBaby').disabled=true;keepAwake();setAudioSession(true);unlockRemoteAudio();
   ensureBabyId();showBabyQr();
   status('babyStatus','QR pronto aí embaixo. Abrindo câmera…');
   const videoReq={facingMode:{ideal:cameraFacing},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24}};
@@ -799,6 +826,7 @@ function onParentData(conn){
 }
 async function onParentSig(msg){
  if(!msg)return;
+ if(msg.type==='ping'){babyParentCamOn=!!msg.cam;updateBabyCall()}
  if(msg.type==='watch'){parentId=msg.parentId||parentId;startCall(false)}
  else if(msg.type==='restart'){startCall(true)}
  else if(msg.type==='rebuild'){startCall(false)}
@@ -838,15 +866,19 @@ async function startCall(restartIce){
   }
   pcSession=Date.now();
   const c=newPC();
+  placeholders();
   const vt=c.addTransceiver(media.getVideoTracks()[0],{direction:'sendrecv',streams:[media]});
   preferH264(vt);
-  const at=media.getAudioTracks()[0];
+  const at=media.getAudioTracks()[0]||phAudio;
   if(at)c.addTransceiver(at,{direction:'sendrecv',streams:[media]});
   c.ontrack=e=>{
    lowLatency(e.receiver);
    if(e.track.kind==='video'){
     const v=$('parentCam');v.srcObject=e.streams[0]||new MediaStream([e.track]);
-    v.muted=true;v.play().catch(()=>{});updateBabyCall();
+    v.muted=true;v.play().catch(()=>{});
+    e.track.onunmute=()=>{v.play().catch(()=>{});updateBabyCall()};
+    e.track.onmute=()=>updateBabyCall();
+    updateBabyCall();
    }else if(e.track.kind==='audio'){
     const a=$('remoteAudio');
     a.srcObject=e.streams[0]||new MediaStream([e.track]);

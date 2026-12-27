@@ -1,4 +1,4 @@
-MONITOR CHLOE 2.6
+MONITOR CHLOE 2.7
 
 INTENÇÃO: pai na academia, filha dormindo em casa. Abrir e ver ela,
 sair pro Spotify com ela na janelinha por cima, voltar e ela continua
@@ -58,3 +58,16 @@ O QUE A 2.6 MUDA (2026-12-26)
 - Correção grave: faltavam os botões de virar câmera no HTML e o
   script quebrava neles, matando parar/esquecer/ler QR e a abertura
   automática pelo QR. Agora todos os botões existem e funcionam.
+
+O QUE A 2.7 MUDA (2026-12-26)
+- Falar com ela: o microfone agora abre com a sessão de áudio
+  play-and-record (a ambient, de misturar com Spotify, é incompatível
+  com captura no iPhone e dava o erro AudioSession). Ao parar de
+  falar, volta pra ambient/playback.
+- Celular do quarto também captura câmera+microfone em
+  play-and-record, e a chamada sempre negocia vídeo E áudio, mesmo
+  se o microfone do quarto falhar (silêncio no lugar).
+- Câmera do pai: as trilhas dele são associadas aos canais
+  negociados da chamada e o estado ligada/desligada vai no ping a
+  cada 3s, pra imagem dele aparecer na tela dela sem depender de
+  uma mensagem única.
