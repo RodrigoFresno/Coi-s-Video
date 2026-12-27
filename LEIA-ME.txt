@@ -1,4 +1,4 @@
-MONITOR CHLOE 2.7
+MONITOR CHLOE 2.8
 
 INTENÇÃO: pai na academia, filha dormindo em casa. Abrir e ver ela,
 sair pro Spotify com ela na janelinha por cima, voltar e ela continua
@@ -71,3 +71,12 @@ O QUE A 2.7 MUDA (2026-12-26)
   negociados da chamada e o estado ligada/desligada vai no ping a
   cada 3s, pra imagem dele aparecer na tela dela sem depender de
   uma mensagem única.
+
+O QUE A 2.8 MUDA (2026-12-26)
+- Volume bem mais alto nos dois sentidos: microfone do quarto sai
+  reforçado 3,5x, voz do pai sai reforçada 2,8x e chega reforçada
+  4,5x no celular dela; ouvir o quarto no iPhone dele subiu de
+  3,2x pra 7x. Tudo com limitador pra não estourar.
+- Cancelamento de eco ligado nos dois microfones, pra o reforço
+  não virar chiado/microfonia.
+- Áudio da chamada em 64 kbps nos dois sentidos.

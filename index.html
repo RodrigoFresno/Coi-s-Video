@@ -81,7 +81,7 @@ body.babycall #rolePanel{display:none!important}
 body.babycall #babyBanner{display:block}
 </style></head>
 <body><main>
-<div class="brand"><div><b>◉ MONITOR CHLOE</b><small>Monitor ao vivo · v2.7</small></div><div id="badge" class="pill">Não conectado</div></div>
+<div class="brand"><div><b>◉ MONITOR CHLOE</b><small>Monitor ao vivo · v2.8</small></div><div id="badge" class="pill">Não conectado</div></div>
 
 <div id="rolePanel" class="panel"><h2>Qual aparelho é este?</h2><p class="sub">Escolha uma vez. O aparelho lembra e o pareamento fica salvo — QR só na primeira vez.</p><div class="roles">
 <button class="role" id="babyRole">📷 Celular da Chloe<span>Fica no quarto, apontado pra ela, ligado na energia.</span></button>
@@ -153,7 +153,8 @@ body.babycall #babyBanner{display:block}
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>
 'use strict';
-/* Monitor Chloe 2.7 — sessão de áudio play-and-record pra capturar
+/* Monitor Chloe 2.8 — volume reforçado nos dois sentidos (ganho +
+   compressor/limitador no envio e na recepção). 2.7: sessão de áudio play-and-record pra capturar
    microfone no app da tela de início, trilhas do pai associadas aos
    m-lines negociados e estado da câmera dele no ping. 2.6: parar pareamento/começar de novo sempre
    visível, botões de virar câmera que faltavam no HTML (o script
@@ -231,7 +232,7 @@ async function keepAwake(){try{if('wakeLock'in navigator&&!wakeLock){wakeLock=aw
 function backoff(){return Math.min(20000,900*Math.pow(1.7,Math.min(attempt,7)))+Math.random()*500}
 function sendSig(msg){try{if(dataConn&&dataConn.open){dataConn.send(msg);return true}}catch(e){}return false}
 function diagText(){
- return ['papel: '+(role==='baby'?'celular da Chloe':'iPhone do pai')+' · v2.7'+(standalone?' · app tela de início':' · navegador'),
+ return ['papel: '+(role==='baby'?'celular da Chloe':'iPhone do pai')+' · v2.8'+(standalone?' · app tela de início':' · navegador'),
  'sinalização: '+(peerOpen?'conectada':'fora')+' · canal: '+(dataConn&&dataConn.open?'aberto':'fechado'),
  'chamada: '+(pc?pc.connectionState+' / ICE '+pc.iceConnectionState+' / sinalização '+pc.signalingState:'nenhuma'),
  'último quadro: '+(lastFrameAt?Math.max(0,Math.round((Date.now()-lastFrameAt)/100)/10)+'s atrás':'nunca')+' · qualidade nível '+qualityTier,
@@ -299,6 +300,12 @@ function preferH264(transceiver){
 }
 const TIERS=[{kbps:1100,scale:1,fps:24,label:'boa'},{kbps:650,scale:1.4,fps:24,label:'média'},{kbps:340,scale:2,fps:18,label:'fraca'},{kbps:180,scale:2.6,fps:12,label:'muito fraca'}];
 async function applyQuality(){
+ if(pc)for(const snd of pc.getSenders()){
+  if(snd.track&&snd.track.kind==='audio'){
+   try{const p=snd.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];
+    p.encodings[0].maxBitrate=64000;await snd.setParameters(p)}catch(e){}
+  }
+ }
  if(!pc)return;const t=TIERS[qualityTier];
  for(const s of pc.getSenders()){
   if(!s.track||s.track.kind!=='video')continue;
@@ -334,6 +341,26 @@ function lowLatency(receiver){
  try{receiver.playoutDelayHint=0}catch(e){}
 }
 
+/* volume: ganho forte com limitador, pra ouvir o quarto longe e a
+   voz do pai sair alta no celular dela, sem estourar nem chiar */
+function boostChain(ctx,source,gainValue){
+ const g=ctx.createGain();g.gain.value=gainValue;
+ const lim=ctx.createDynamicsCompressor();
+ lim.threshold.value=-6;lim.knee.value=3;lim.ratio.value=16;lim.attack.value=0.002;lim.release.value=0.2;
+ source.connect(g);g.connect(lim);
+ return lim;
+}
+let sendCtx=null;
+function boostedSendTrack(stream,gainValue){
+ try{
+  if(!sendCtx)sendCtx=new(window.AudioContext||window.webkitAudioContext)();
+  if(sendCtx.state==='suspended')sendCtx.resume().catch(()=>{});
+  const src=sendCtx.createMediaStreamSource(stream);
+  const dst=sendCtx.createMediaStreamDestination();
+  boostChain(sendCtx,src,gainValue).connect(dst);
+  return dst.stream.getAudioTracks()[0];
+ }catch(e){return stream.getAudioTracks()[0]}
+}
 /* trilhas de reserva do pai: imagem preta + silêncio, trocadas ao vivo */
 let phVideo=null,phAudio=null,audioCtx=null;
 function placeholders(){
@@ -442,7 +469,7 @@ async function onBabySig(msg){
      tr.direction='sendrecv';
      const kind=tr.receiver&&tr.receiver.track&&tr.receiver.track.kind;
      if(kind==='video'){preferH264(tr);await tr.sender.replaceTrack(myCameraOn&&myCamStream?myCamStream.getVideoTracks()[0]:phVideo)}
-     else if(kind==='audio'){await tr.sender.replaceTrack(talkOn&&micStream?micStream.getAudioTracks()[0]:phAudio)}
+     else if(kind==='audio'){await tr.sender.replaceTrack(talkOn&&micStream?boostedSendTrack(micStream,2.8):phAudio)}
     }catch(e){lastError='trilha do pai: '+e.message}
    }
    await flushIce();
@@ -463,15 +490,14 @@ let babyStream=null,boostCtx=null,boostGain=null,boostSrc=null;
 function boostBabyAudio(){
  try{
   if(!boostCtx){boostCtx=new(window.AudioContext||window.webkitAudioContext)();
-   const comp=boostCtx.createDynamicsCompressor();
-   comp.threshold.value=-24;comp.ratio.value=6;
-   boostGain=boostCtx.createGain();boostGain.connect(comp);comp.connect(boostCtx.destination)}
+   boostGain=boostCtx.createGain();
+   boostChain(boostCtx,boostGain,1).connect(boostCtx.destination)}
   if(boostCtx.state==='suspended')boostCtx.resume();
   if(babyStream&&(!boostSrc||boostSrc._stream!==babyStream)){
    if(boostSrc)try{boostSrc.disconnect()}catch(e){}
    boostSrc=boostCtx.createMediaStreamSource(babyStream);boostSrc._stream=babyStream;
    boostSrc.connect(boostGain)}
-  boostGain.gain.value=3.2;
+  boostGain.gain.value=7;
  }catch(e){const a=$('babyAudio');a.muted=false;a.play().catch(()=>{})}
 }
 function attachBabyVideo(stream){
@@ -650,8 +676,8 @@ async function setTalk(on){
  try{
   if(on){
    if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
-   micStream=await captureMic({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
-   const ok=await swapTrack('audio',micStream.getAudioTracks()[0]);
+   micStream=await captureMic({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+   const ok=await swapTrack('audio',boostedSendTrack(micStream,2.8));
    talkOn=true;sendSig({type:'talking',on:true});
    $('talkBtn').classList.add('live');$('talkBtn').textContent='🎙 Falando com ela… toque pra parar';
    status('parentStatus',ok?'Microfone ligado. Fale com ela. ♥':'Microfone ligado; a chamada está se refazendo e sua voz entra sozinha.');
@@ -763,6 +789,18 @@ function showBabyQr(){
 }
 /* destrava o som da voz do pai no toque de ligar a câmera:
    sem isso o navegador silencia a voz que chega depois */
+let remoteBoostCtx=null,remoteBoostSrc=null;
+function boostRemoteAudio(stream){
+ try{
+  if(!remoteBoostCtx)remoteBoostCtx=new(window.AudioContext||window.webkitAudioContext)();
+  if(remoteBoostCtx.state==='suspended')remoteBoostCtx.resume().catch(()=>{});
+  if(remoteBoostSrc&&remoteBoostSrc._stream===stream)return true;
+  if(remoteBoostSrc)try{remoteBoostSrc.disconnect()}catch(e){}
+  remoteBoostSrc=remoteBoostCtx.createMediaStreamSource(stream);remoteBoostSrc._stream=stream;
+  boostChain(remoteBoostCtx,remoteBoostSrc,4.5).connect(remoteBoostCtx.destination);
+  return true;
+ }catch(e){return false}
+}
 function unlockRemoteAudio(){
  const a=$('remoteAudio');a.muted=false;a.volume=1;
  if(!a.srcObject){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();
@@ -781,11 +819,16 @@ async function startBabyCamera(){
   try{
    media=await navigator.mediaDevices.getUserMedia({
     video:videoReq,
-    audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+    audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:true}});
   }catch(e1){
    /* microfone negado ou ausente não pode derrubar a câmera */
    babyMicOk=false;lastError='microfone: '+e1.message;
    media=await navigator.mediaDevices.getUserMedia({video:videoReq,audio:false});
+  }
+  if(media.getAudioTracks().length){
+   const raw=media.getAudioTracks()[0];
+   const boosted=boostedSendTrack(media,3.5);
+   if(boosted&&boosted!==raw){media.removeTrack(raw);media.addTrack(boosted)}
   }
   media.getVideoTracks().forEach(t=>{t.contentHint='motion';
    t.addEventListener('ended',()=>{status('babyStatus','Câmera interrompida, religando sozinha…');restartBabyCamera()})});
@@ -881,8 +924,10 @@ async function startCall(restartIce){
     updateBabyCall();
    }else if(e.track.kind==='audio'){
     const a=$('remoteAudio');
-    a.srcObject=e.streams[0]||new MediaStream([e.track]);
-    a.muted=false;a.volume=1;
+    const stream=e.streams[0]||new MediaStream([e.track]);
+    a.srcObject=stream;a.volume=1;
+    /* elemento mudo só puxa o fluxo; quem toca alto é o reforço */
+    a.muted=boostRemoteAudio(stream);
     a.play().then(()=>{audioUnlocked=true}).catch(()=>{status('babyStatus','Toque na tela uma vez pra liberar a voz do papai.')});
    }
   };
