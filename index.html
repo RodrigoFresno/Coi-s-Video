@@ -81,7 +81,7 @@ body.babycall #rolePanel{display:none!important}
 body.babycall #babyBanner{display:block}
 </style></head>
 <body><main>
-<div class="brand"><div><b>◉ MONITOR CHLOE</b><small>Monitor ao vivo · v2.8</small></div><div id="badge" class="pill">Não conectado</div></div>
+<div class="brand"><div><b>◉ MONITOR CHLOE</b><small>Monitor ao vivo · v2.9</small></div><div id="badge" class="pill">Não conectado</div></div>
 
 <div id="rolePanel" class="panel"><h2>Qual aparelho é este?</h2><p class="sub">Escolha uma vez. O aparelho lembra e o pareamento fica salvo — QR só na primeira vez.</p><div class="roles">
 <button class="role" id="babyRole">📷 Celular da Chloe<span>Fica no quarto, apontado pra ela, ligado na energia.</span></button>
@@ -153,7 +153,8 @@ body.babycall #babyBanner{display:block}
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>
 'use strict';
-/* Monitor Chloe 2.8 — volume reforçado nos dois sentidos (ganho +
+/* Monitor Chloe 2.9 — volume turbo pro iPhone 6 do quarto (alto-
+   falante e microfone fracos) + presença de voz. 2.8: volume reforçado nos dois sentidos (ganho +
    compressor/limitador no envio e na recepção). 2.7: sessão de áudio play-and-record pra capturar
    microfone no app da tela de início, trilhas do pai associadas aos
    m-lines negociados e estado da câmera dele no ping. 2.6: parar pareamento/começar de novo sempre
@@ -232,7 +233,7 @@ async function keepAwake(){try{if('wakeLock'in navigator&&!wakeLock){wakeLock=aw
 function backoff(){return Math.min(20000,900*Math.pow(1.7,Math.min(attempt,7)))+Math.random()*500}
 function sendSig(msg){try{if(dataConn&&dataConn.open){dataConn.send(msg);return true}}catch(e){}return false}
 function diagText(){
- return ['papel: '+(role==='baby'?'celular da Chloe':'iPhone do pai')+' · v2.8'+(standalone?' · app tela de início':' · navegador'),
+ return ['papel: '+(role==='baby'?'celular da Chloe':'iPhone do pai')+' · v2.9'+(standalone?' · app tela de início':' · navegador'),
  'sinalização: '+(peerOpen?'conectada':'fora')+' · canal: '+(dataConn&&dataConn.open?'aberto':'fechado'),
  'chamada: '+(pc?pc.connectionState+' / ICE '+pc.iceConnectionState+' / sinalização '+pc.signalingState:'nenhuma'),
  'último quadro: '+(lastFrameAt?Math.max(0,Math.round((Date.now()-lastFrameAt)/100)/10)+'s atrás':'nunca')+' · qualidade nível '+qualityTier,
@@ -347,7 +348,11 @@ function boostChain(ctx,source,gainValue){
  const g=ctx.createGain();g.gain.value=gainValue;
  const lim=ctx.createDynamicsCompressor();
  lim.threshold.value=-6;lim.knee.value=3;lim.ratio.value=16;lim.attack.value=0.002;lim.release.value=0.2;
- source.connect(g);g.connect(lim);
+ try{
+  const eq=ctx.createBiquadFilter();eq.type='peaking';eq.frequency.value=2800;eq.Q.value=0.8;eq.gain.value=6;
+  source.connect(eq);eq.connect(g);
+ }catch(e){source.connect(g)}
+ g.connect(lim);
  return lim;
 }
 let sendCtx=null;
@@ -364,10 +369,10 @@ function boostedSendTrack(stream,gainValue){
 /* trilhas de reserva do pai: imagem preta + silêncio, trocadas ao vivo */
 let phVideo=null,phAudio=null,audioCtx=null;
 function placeholders(){
- if(phVideo)return;
- const c=document.createElement('canvas');c.width=16;c.height=16;
- c.getContext('2d').fillRect(0,0,16,16);
- phVideo=c.captureStream(1).getVideoTracks()[0];
+ if(phVideo||phAudio)return;
+ try{const c=document.createElement('canvas');c.width=16;c.height=16;
+  c.getContext('2d').fillRect(0,0,16,16);
+  phVideo=c.captureStream(1).getVideoTracks()[0]}catch(e){phVideo=null}
  try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();
   const dst=audioCtx.createMediaStreamDestination();
   const osc=audioCtx.createOscillator(),g=audioCtx.createGain();g.gain.value=0;
@@ -797,7 +802,7 @@ function boostRemoteAudio(stream){
   if(remoteBoostSrc&&remoteBoostSrc._stream===stream)return true;
   if(remoteBoostSrc)try{remoteBoostSrc.disconnect()}catch(e){}
   remoteBoostSrc=remoteBoostCtx.createMediaStreamSource(stream);remoteBoostSrc._stream=stream;
-  boostChain(remoteBoostCtx,remoteBoostSrc,4.5).connect(remoteBoostCtx.destination);
+  boostChain(remoteBoostCtx,remoteBoostSrc,7.5).connect(remoteBoostCtx.destination);
   return true;
  }catch(e){return false}
 }
@@ -827,7 +832,7 @@ async function startBabyCamera(){
   }
   if(media.getAudioTracks().length){
    const raw=media.getAudioTracks()[0];
-   const boosted=boostedSendTrack(media,3.5);
+   const boosted=boostedSendTrack(media,5.5);
    if(boosted&&boosted!==raw){media.removeTrack(raw);media.addTrack(boosted)}
   }
   media.getVideoTracks().forEach(t=>{t.contentHint='motion';

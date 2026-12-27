@@ -1,4 +1,4 @@
-MONITOR CHLOE 2.8
+MONITOR CHLOE 2.9
 
 INTENÇÃO: pai na academia, filha dormindo em casa. Abrir e ver ela,
 sair pro Spotify com ela na janelinha por cima, voltar e ela continua
@@ -80,3 +80,11 @@ O QUE A 2.8 MUDA (2026-12-26)
 - Cancelamento de eco ligado nos dois microfones, pra o reforço
   não virar chiado/microfonia.
 - Áudio da chamada em 64 kbps nos dois sentidos.
+
+O QUE A 2.9 MUDA (2026-12-26)
+- O celular do quarto é um iPhone 6, de alto-falante e microfone
+  fracos: microfone dele sai reforçado 5,5x e a voz do pai chega
+  reforçada 7,5x nele, com realce de presença de voz (2,8 kHz),
+  faixa que alto-falante pequeno reproduz melhor.
+- Reservas de imagem/silêncio protegidas pro Safari antigo do
+  iPhone 6, pra nenhuma peça derrubar a chamada.
